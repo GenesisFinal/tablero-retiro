@@ -146,12 +146,727 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 11.5px;
     }
+
+    /* ======================================================== */
+    /* DECK BUILDER (PRESENTACIONES EJECUTIVAS 16:9 OFFLINE)    */
+    /* ======================================================== */
+    .deck-add-btn {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 7px;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #475569;
+      font-family: 'Sora', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      padding: 0;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .deck-add-btn-sm {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      font-size: 13px;
+      border-radius: 6px;
+    }
+    .deck-add-btn:hover {
+      background: #E20039;
+      border-color: #E20039;
+      color: #FFFFFF;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(226, 0, 57, 0.35);
+    }
+    html.dark .deck-add-btn {
+      background: #1E2231;
+      border-color: #2E3448;
+      color: #94A3B8;
+    }
+    html.dark .deck-add-btn:hover {
+      background: #E20039;
+      border-color: #FF4C60;
+      color: #FFFFFF;
+    }
+    .deck-add-btn.captured {
+      background: #059669 !important;
+      border-color: #10B981 !important;
+      color: #FFFFFF !important;
+      transform: scale(1.08);
+    }
+
+    .deck-panel-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px dashed #CBD5E1;
+      background: rgba(255, 255, 255, 0.85);
+      color: #475569;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+    .deck-panel-btn:hover {
+      border-style: solid;
+      border-color: #E20039;
+      background: #FFF1F3;
+      color: #E20039;
+    }
+    html.dark .deck-panel-btn {
+      border-color: #2E3448;
+      background: rgba(26, 29, 39, 0.85);
+      color: #94A3B8;
+    }
+    html.dark .deck-panel-btn:hover {
+      border-style: solid;
+      border-color: #FF4C60;
+      background: rgba(226, 0, 57, 0.15);
+      color: #FF8593;
+    }
+    .deck-panel-btn.captured {
+      border-style: solid !important;
+      border-color: #10B981 !important;
+      background: rgba(16, 185, 129, 0.15) !important;
+      color: #10B981 !important;
+    }
+
+    /* Drawer & Drag-and-Drop */
+    .deck-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 11, 16, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .deck-drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .deck-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      z-index: 65;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      background: #FFFFFF;
+      border-left: 1px solid #E2E8F0;
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.25);
+    }
+    html.dark .deck-drawer {
+      background: #131620;
+      border-left: 1px solid #252A3C;
+      box-shadow: -12px 0 45px rgba(0, 0, 0, 0.65);
+    }
+    .deck-drawer.open {
+      transform: translateX(0);
+    }
+    .deck-drawer-item {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .deck-drawer-item.dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+    .deck-drawer-item.drag-over-top {
+      box-shadow: 0 -3px 0 0 #E20039 !important;
+    }
+    .deck-drawer-item.drag-over-bottom {
+      box-shadow: 0 3px 0 0 #E20039 !important;
+    }
+
+    /* Miniaturas 16:9 reales en el Drawer (idénticas a Balances Mercado Asegurador) */
+    .deck-thumb-box {
+      width: 120px;
+      height: 68px;
+      min-width: 120px;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid #e4e4e8;
+      background: #ffffff;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    html.dark .deck-thumb-box {
+      border-color: #2E3448;
+    }
+    .deck-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #ffffff;
+    }
+    .deck-thumb-html-inner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 960px;
+      height: 544px;
+      transform: scale(0.125);
+      transform-origin: top left;
+      padding: 20px;
+      background: #ffffff !important;
+      color: #30302d !important;
+      pointer-events: none;
+      overflow: hidden;
+      border-top: 18px solid #e20039;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* ======================================================== */
+    /* ESTILO DE DIAPOSITIVAS 16:9 (BALANCES MERCADO ASEGURADOR)*/
+    /* 297mm × 166.5mm compartido entre Preview 16:9 y Print PDF*/
+    /* ======================================================== */
+    .brand-logo-svg {
+      display: block;
+      height: 44px;
+      width: auto;
+      flex-shrink: 0;
+    }
+
+    .mosaic-strip {
+      display: grid;
+      grid-template-columns: 16% 12% 24% 18% 14% 16%;
+      height: 9px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+    .mosaic-strip span:nth-child(1) { background: #b91f38 !important; }
+    .mosaic-strip span:nth-child(2) { background: #ff4c60 !important; }
+    .mosaic-strip span:nth-child(3) { background: #e20039 !important; }
+    .mosaic-strip span:nth-child(4) { background: #f42c4b !important; }
+    .mosaic-strip span:nth-child(5) { background: #b91f38 !important; }
+    .mosaic-strip span:nth-child(6) { background: #ff4c60 !important; }
+
+    .deck-slide {
+      width: 297mm;
+      height: 166.5mm;
+      box-sizing: border-box;
+      background: #ffffff !important;
+      color: #30302d !important;
+      font-family: 'Sora', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+      user-select: text;
+    }
+
+    /* PORTADA 16:9 (ESTILO BALANCES MERCADO ASEGURADOR) */
+    .deck-slide.deck-slide-cover {
+      background: linear-gradient(135deg, #b91f38 0%, #e4002b 58%, #f2385a 100%) !important;
+      color: #ffffff !important;
+      justify-content: space-between;
+    }
+    .deck-cover-main {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 16mm 22mm 10mm;
+    }
+    .deck-cover-logo .brand-logo-svg {
+      height: 60px;
+      width: auto;
+      display: block;
+    }
+    .deck-cover-kicker {
+      margin-top: 12mm;
+      font-size: 10.5pt;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      opacity: 0.88;
+      color: #ffffff !important;
+    }
+    .deck-cover-title {
+      margin: 4mm 0 0;
+      font-size: 30pt;
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      max-width: 240mm;
+      color: #ffffff !important;
+      word-break: break-word;
+    }
+    .deck-cover-subtitle {
+      margin: 4mm 0 0;
+      font-size: 14.5pt;
+      font-weight: 400;
+      opacity: 0.94;
+      color: #ffffff !important;
+      word-break: break-word;
+    }
+    .deck-cover-meta-row {
+      margin-top: 10mm;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .deck-cover-pill {
+      background: rgba(255, 255, 255, 0.18) !important;
+      border: 1px solid rgba(255, 255, 255, 0.35) !important;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 10pt;
+      font-weight: 600;
+      color: #ffffff !important;
+    }
+    .deck-cover-ftr {
+      padding: 0 22mm 7mm;
+      display: flex;
+      justify-content: space-between;
+      font-size: 9pt;
+      opacity: 0.88;
+      color: #ffffff !important;
+    }
+
+    /* DIAPOSITIVAS INTERIORES 16:9 (ESTILO BALANCES MERCADO ASEGURADOR) */
+    .deck-slide-hdr {
+      height: 14.5mm;
+      flex-shrink: 0;
+      background: linear-gradient(90deg, #b91f38 0%, #e4002b 65%, #f02c4d 100%) !important;
+      color: #ffffff !important;
+      padding: 0 9mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .deck-slide-hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .deck-slide-logo .brand-logo-svg {
+      height: 24px;
+      width: auto;
+      display: block;
+    }
+    .deck-slide-title-wrap {
+      border-left: 1px solid rgba(255, 255, 255, 0.35);
+      padding-left: 12px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .deck-slide-title {
+      margin: 0;
+      font-size: 13pt;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #ffffff !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-slide-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 6mm 9mm 4.5mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3mm;
+      overflow: hidden;
+      background: #ffffff !important;
+    }
+
+    /* GRÁFICO EN SLIDE */
+    .deck-chart-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3mm;
+      background: #ffffff !important;
+    }
+    .deck-chart-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      min-height: 0;
+      object-fit: contain;
+      display: block;
+    }
+    .deck-slide-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+    .deck-slide-notes .chart-info-note {
+      margin: 0;
+      font-size: 7.5pt;
+      padding: 3px 8px;
+      background: #eef4fb !important;
+      border: 1px solid #b6d0ee !important;
+      color: #1f4a7c !important;
+      border-radius: 6px;
+    }
+
+    /* TARJETAS KPI EN SLIDE (MÁX 4 POR SLIDE: 1x1, 1x2 AMPLIADA, 2x2) */
+    .deck-kpi-stage {
+      display: grid;
+      gap: 5mm;
+      width: 100%;
+      align-content: stretch;
+    }
+    .deck-kpi-stage .kpi-card {
+      margin: 0;
+      background: #ffffff !important;
+      box-shadow: none !important;
+      border: 1.5px solid #d4d6de !important;
+      border-top: 4px solid #e20039 !important;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      height: 100%;
+      min-height: 0;
+      box-sizing: border-box;
+    }
+    .deck-kpi-stage .kpi-card.accent-blue { border-top-color: #4183ca !important; }
+    .deck-kpi-stage .kpi-card.accent-green { border-top-color: #3ac792 !important; }
+    .deck-kpi-stage .kpi-card.accent-ink { border-top-color: #30302d !important; }
+    .deck-kpi-stage .kpi-card.accent-orange { border-top-color: #ff593e !important; }
+    .deck-kpi-stage .kpi-card.accent-yellow { border-top-color: #f8cc59 !important; }
+    .deck-kpi-stage .kpi-card.accent-purple { border-top-color: #7e22ce !important; }
+
+    .deck-kpi-stage .kpi-label,
+    .deck-thumb-html-inner .kpi-label {
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #666661 !important;
+      padding-right: 0;
+      line-height: 1.25;
+    }
+    .deck-kpi-stage .kpi-value,
+    .deck-thumb-html-inner .kpi-value {
+      font-family: 'Sora', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-weight: 700;
+      color: #30302d !important;
+      margin: 4px 0 3px;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.12;
+    }
+    .deck-kpi-stage .kpi-sub,
+    .deck-thumb-html-inner .kpi-sub {
+      color: #666661 !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+      padding-top: 6px;
+      border-top: 1px solid #f0f0f4;
+    }
+
+    .deck-kpi-stage.kpi-layout-1 {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: 98mm;
+      margin: auto 0;
+      grid-template-columns: minmax(0, 195mm);
+      justify-content: center;
+    }
+    .deck-kpi-stage.kpi-layout-1 .kpi-card { padding: 26px 32px; }
+    .deck-kpi-stage.kpi-layout-1 .kpi-label { font-size: 13.5pt; }
+    .deck-kpi-stage.kpi-layout-1 .kpi-value { font-size: 38pt; }
+    .deck-kpi-stage.kpi-layout-1 .kpi-sub { font-size: 12.5pt; }
+
+    .deck-kpi-stage.kpi-layout-2 {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: 104mm;
+      margin: auto 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .deck-kpi-stage.kpi-layout-2 .kpi-card { padding: 22px 26px; }
+    .deck-kpi-stage.kpi-layout-2 .kpi-label { font-size: 12.5pt; }
+    .deck-kpi-stage.kpi-layout-2 .kpi-value { font-size: 32pt; }
+    .deck-kpi-stage.kpi-layout-2 .kpi-sub { font-size: 11.5pt; }
+
+    /* Cuadrícula 2×2 cuando haya 3 o 4 tarjetas */
+    .deck-kpi-stage.kpi-layout-3,
+    .deck-kpi-stage.kpi-layout-4 {
+      flex: 1 1 auto;
+      min-height: 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+    .deck-kpi-stage.kpi-layout-3 .kpi-card,
+    .deck-kpi-stage.kpi-layout-4 .kpi-card { padding: 18px 24px; }
+    .deck-kpi-stage.kpi-layout-3 .kpi-label,
+    .deck-kpi-stage.kpi-layout-4 .kpi-label { font-size: 11.5pt; }
+    .deck-kpi-stage.kpi-layout-3 .kpi-value,
+    .deck-kpi-stage.kpi-layout-4 .kpi-value { font-size: 28pt; }
+    .deck-kpi-stage.kpi-layout-3 .kpi-sub,
+    .deck-kpi-stage.kpi-layout-4 .kpi-sub { font-size: 10.5pt; }
+
+    /* Miniatura KPI dentro de .deck-thumb-html-inner (960×544px) */
+    .deck-thumb-html-inner .deck-kpi-stage { flex: 1 1 auto; gap: 16px; }
+    .deck-thumb-html-inner .kpi-card { padding: 18px 22px; }
+    .deck-thumb-html-inner .kpi-label { font-size: 15px; }
+    .deck-thumb-html-inner .kpi-value { font-size: 34px; }
+    .deck-thumb-html-inner .kpi-sub { font-size: 13px; }
+
+    /* TABLA EN SLIDE (ESTILO data-table DE BALANCES MERCADO ASEGURADOR) */
+    .deck-table-stage {
+      width: 100%;
+      border: 1px solid #e4e4e8;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff !important;
+    }
+    .deck-table-stage table.data-table {
+      width: 100% !important;
+      table-layout: auto !important;
+      border-collapse: collapse;
+      font-family: 'Sora', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 7.8pt;
+      background: #ffffff !important;
+      color: #30302d !important;
+    }
+    .deck-table-stage table.data-table th,
+    .deck-table-stage table.data-table td {
+      padding: 3.5px 6px;
+      line-height: 1.22;
+    }
+    .deck-table-stage table.data-table thead th {
+      background: #f8f8fa !important;
+      color: #666661 !important;
+      font-size: 7.2pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.015em;
+      border-bottom: 2px solid #e4e4e8;
+      white-space: normal;
+    }
+    .deck-table-stage table.data-table tbody tr {
+      border-bottom: 1px solid #f0f0f4;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      background: #ffffff !important;
+    }
+    .deck-table-stage table.data-table tbody td {
+      color: #30302d !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .deck-table-stage table.data-table tbody td:not(.num),
+    .deck-table-stage table.data-table tfoot td:not(.num) {
+      white-space: normal;
+      word-break: break-word;
+    }
+    .deck-table-stage table.data-table thead th.num,
+    .deck-table-stage table.data-table tbody td.num,
+    .deck-table-stage table.data-table tfoot td.num {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .deck-table-stage table.data-table tbody tr.row-total td,
+    .deck-table-stage table.data-table tfoot td {
+      background: #f4f4f7 !important;
+      color: #30302d !important;
+      font-weight: 700 !important;
+      border-top: 2px solid #d1d1d8 !important;
+      white-space: nowrap;
+    }
+    .deck-table-stage.dense-cols table.data-table {
+      font-size: 7pt;
+    }
+    .deck-table-stage.dense-cols table.data-table thead th {
+      font-size: 6.5pt;
+    }
+    .deck-table-stage.dense-cols table.data-table th,
+    .deck-table-stage.dense-cols table.data-table td {
+      padding: 2.5px 4px;
+    }
+
+    /* Colores semánticos de Balances Mercado Asegurador */
+    .deck-slide .pos, .deck-thumb-html-inner .pos,
+    .deck-tone-green { color: #198754 !important; font-weight: 600; }
+    .deck-slide .neg, .deck-thumb-html-inner .neg,
+    .deck-tone-red { color: #b91f38 !important; font-weight: 600; }
+    .deck-slide .neu, .deck-thumb-html-inner .neu,
+    .deck-tone-muted { color: #666661 !important; }
+    .deck-tone-slate { color: #30302d !important; }
+    .deck-tone-blue { color: #2c5a8a !important; }
+    .deck-tone-amber { color: #9a6700 !important; }
+    .deck-tone-purple { color: #6b21a8 !important; }
+    .deck-fw-bold { font-weight: 700 !important; }
+
+    /* NOTA / CONCLUSIÓN EJECUTIVA OPCIONAL */
+    .deck-slide-exec-note {
+      flex-shrink: 0;
+      background: #fff7f8 !important;
+      border-left: 3.5px solid #e20039 !important;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 8.4pt;
+      line-height: 1.35;
+      color: #30302d !important;
+    }
+    .deck-slide-exec-note strong {
+      color: #b91f38 !important;
+      margin-right: 4px;
+    }
+
+    /* PIE DE PÁGINA DISCRETO */
+    .deck-slide-ftr {
+      height: 7mm;
+      flex-shrink: 0;
+      border-top: 1px solid #e4e5ea;
+      padding: 0 9mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 7.4pt;
+      color: #666661 !important;
+      background: #fafafa !important;
+    }
+
+    /* Preview Modal Stage & Strip Pills (Balances Mercado Asegurador) */
+    .deck-preview-stage {
+      position: relative;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .deck-preview-stage > .deck-slide {
+      transform-origin: top left;
+    }
+    .deck-strip-pill {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e4e4e7;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-family: 'Sora', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .deck-strip-pill:hover {
+      border-color: #ffffff;
+      color: #ffffff;
+    }
+    .deck-strip-pill.active {
+      background: #e20039;
+      border-color: #e20039;
+      color: #ffffff;
+    }
+
+    /* Contenedores auxiliares de pantalla/impresión */
+    #deck-print-root {
+      display: none;
+    }
+    #deck-measure-root {
+      position: fixed;
+      left: -20000px;
+      top: 0;
+      width: 279mm;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ======================================================== */
+    /* HOJA DE ESTILOS @media print VECTORIAL NATIVA 16:9       */
+    /* ======================================================== */
+    @page {
+      size: 297mm 167mm;
+      margin: 0;
+    }
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 297mm !important;
+        height: auto !important;
+        min-height: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+      body > *:not(#deck-print-root) {
+        display: none !important;
+      }
+      #deck-print-root {
+        display: block !important;
+        position: static !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 297mm !important;
+      }
+      #deck-print-root .deck-slide {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        break-after: page !important;
+        page-break-after: always !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #deck-print-root .deck-slide:last-child {
+        break-after: auto !important;
+        page-break-after: auto !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen p-3 md:p-6 space-y-6">
 
   <!-- CABECERA PRINCIPAL -->
-  <header class="glass-card p-4 md:p-5 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+  <header class="glass-card p-4 md:p-5 rounded-2xl flex flex-wrap items-center justify-between gap-4 sticky top-2 z-30 backdrop-blur-md">
     <div class="flex items-center gap-3">
       <div class="flex items-center justify-center">
         <img src="LaSegunda_Color_RGB.png" alt="La Segunda Seguros" class="h-11 w-11 object-contain drop-shadow-md">
@@ -165,8 +880,12 @@
       </div>
     </div>
 
-    <!-- Controles Superiores: Tema y Sincronización -->
-    <div class="flex items-center gap-2">
+    <!-- Controles Superiores: Presentación, Tema y Sincronización -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <button id="btn-open-deck" type="button" onclick="openDeckDrawer()" class="px-3.5 py-1.5 rounded-xl bg-brand-red hover:bg-brand-redDark text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-red-600/25 transition cursor-pointer">
+        <i class="fas fa-file-pdf text-[11px]"></i>
+        <span>Presentación (<span id="deck-count-badge">0</span>)</span>
+      </button>
       <button id="btn-theme-toggle" onclick="toggleTheme()" class="px-3 py-1.5 rounded-xl glass-card hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold flex items-center gap-1.5 transition">
         <span id="theme-toggle-icon">🌙</span>
         <span id="theme-toggle-text">Modo Oscuro</span>
@@ -297,16 +1016,24 @@
           </div>
         </div>
 
-        <!-- 3 Tarjetas KPI de CT -->
+        <!-- Acción de Panel + 3 Tarjetas KPI de CT -->
+        <div class="flex items-center justify-end">
+          <button type="button" onclick="captureKpiPanel(this, 'kpi-ct-grid', 'Compromisos Técnicos (Reservas Matemáticas)')" class="deck-panel-btn" title="Capturar las 3 tarjetas KPI de Compromisos Técnicos">
+            <span>+ Agregar panel KPI a presentación</span>
+          </button>
+        </div>
         <div id="kpi-ct-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <!-- Poblado dinámicamente -->
         </div>
 
         <!-- Gráfico Evolución CT -->
         <div class="glass-card p-4 rounded-2xl space-y-3">
-          <div class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-            <i class="fas fa-chart-line text-brand-red"></i>
-            <span id="title-ct-main-text">Evolución de Compromisos Técnicos (Últimos 12 Meses)</span>
+          <div class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i class="fas fa-chart-line text-brand-red"></i>
+              <span id="title-ct-main-text">Evolución de Compromisos Técnicos (Últimos 12 Meses)</span>
+            </div>
+            <button type="button" onclick="captureChartById(this, 'chart-ct-main')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
           </div>
           <div class="h-64 w-full">
             <canvas id="chart-ct-main"></canvas>
@@ -337,16 +1064,24 @@
           </div>
         </div>
 
-        <!-- 6 Tarjetas KPI de Flujos -->
+        <!-- Acción de Panel + 6 Tarjetas KPI de Flujos -->
+        <div class="flex items-center justify-end">
+          <button type="button" onclick="captureKpiPanel(this, 'kpi-flujos-grid', 'Flujos Operativos (Primas, Rentas y Rescates)')" class="deck-panel-btn" title="Capturar las 6 tarjetas KPI de Flujos Operativos (se dividirán en 4 + 2)">
+            <span>+ Agregar panel KPI a presentación</span>
+          </button>
+        </div>
         <div id="kpi-flujos-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <!-- Poblado dinámicamente -->
         </div>
 
         <!-- Gráfico Evolución Flujos -->
         <div class="glass-card p-4 rounded-2xl space-y-3">
-          <div class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-            <i class="fas fa-exchange-alt text-[#3AC792]"></i>
-            Evolución Cronológica de Flujos
+          <div class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i class="fas fa-exchange-alt text-[#3AC792]"></i>
+              <span>Evolución Cronológica de Flujos</span>
+            </div>
+            <button type="button" onclick="captureChartById(this, 'chart-flujos-main', 'Evolución Cronológica de Flujos Operativos')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
           </div>
           <div class="h-64 w-full">
             <canvas id="chart-flujos-main"></canvas>
@@ -356,11 +1091,14 @@
 
       <!-- BLOQUE 3: ASEGURADOS Y PÓLIZAS -->
       <div class="space-y-3 pt-2">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between flex-wrap gap-2">
           <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-[#4183CA]"></span>
             Asegurados y Cuentas Activas
           </h2>
+          <button type="button" onclick="captureKpiPanel(this, 'kpi-asegurados-grid', 'Asegurados y Cuentas Activas')" class="deck-panel-btn" title="Capturar las 3 tarjetas KPI de Asegurados">
+            <span>+ Agregar panel KPI a presentación</span>
+          </button>
         </div>
 
         <!-- 3 Tarjetas Asegurados -->
@@ -370,9 +1108,12 @@
 
         <!-- Gráfico de Barras Apiladas de Asegurados -->
         <div class="glass-card p-4 rounded-2xl space-y-3">
-          <div class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-            <i class="fas fa-users text-[#4183CA]"></i>
-            Evolución de Asegurados Totales (Activos vs Pasivos)
+          <div class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i class="fas fa-users text-[#4183CA]"></i>
+              <span>Evolución de Asegurados Totales (Activos vs Pasivos)</span>
+            </div>
+            <button type="button" onclick="captureChartById(this, 'chart-asegurados-main', 'Evolución de Asegurados Totales (Activos vs Pasivos)')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
           </div>
           <div class="h-64 w-full">
             <canvas id="chart-asegurados-main"></canvas>
@@ -392,25 +1133,37 @@
         
         <!-- Donut 1: Primas por Producto -->
         <div class="glass-card p-4 rounded-2xl space-y-2">
-          <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Primas por Producto</div>
+          <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+            <span>Primas por Producto</span>
+            <button type="button" onclick="captureChartById(this, 'pie-primas-prod', 'Composición de Primas por Producto')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
+          </div>
           <div class="h-48 w-full"><canvas id="pie-primas-prod"></canvas></div>
         </div>
 
         <!-- Donut 2: Rentas por Producto -->
         <div class="glass-card p-4 rounded-2xl space-y-2">
-          <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Rentas por Producto</div>
+          <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+            <span>Rentas por Producto</span>
+            <button type="button" onclick="captureChartById(this, 'pie-rentas-prod', 'Composición de Rentas por Producto')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
+          </div>
           <div class="h-48 w-full"><canvas id="pie-rentas-prod"></canvas></div>
         </div>
 
         <!-- Donut 3: CT por Etapa -->
         <div class="glass-card p-4 rounded-2xl space-y-2">
-          <div class="text-xs font-bold text-slate-800 dark:text-slate-200">CT por Etapa</div>
+          <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+            <span>CT por Etapa</span>
+            <button type="button" onclick="captureChartById(this, 'pie-ct-etapa', 'Compromisos Técnicos por Etapa (Ahorro vs Rentas)')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
+          </div>
           <div class="h-48 w-full"><canvas id="pie-ct-etapa"></canvas></div>
         </div>
 
         <!-- Donut 4: CT por Moneda -->
         <div class="glass-card p-4 rounded-2xl space-y-2">
-          <div class="text-xs font-bold text-slate-800 dark:text-slate-200">CT por Moneda</div>
+          <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+            <span>CT por Moneda</span>
+            <button type="button" onclick="captureChartById(this, 'pie-ct-moneda', 'Compromisos Técnicos por Moneda')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
+          </div>
           <div class="h-48 w-full"><canvas id="pie-ct-moneda"></canvas></div>
         </div>
 
@@ -420,33 +1173,45 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         
         <div class="glass-card p-4 rounded-2xl space-y-2">
-          <div class="flex justify-between items-center text-xs font-bold text-slate-800 dark:text-slate-200">
+          <div class="flex justify-between items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
             <span>Rentas Pagadas por Producto</span>
-            <span id="badge-chart-rentas" class="text-brand-green font-mono"></span>
+            <div class="flex items-center gap-2">
+              <span id="badge-chart-rentas" class="text-brand-green font-mono"></span>
+              <button type="button" onclick="captureChartById(this, 'chart-rentas', 'Rentas Pagadas por Producto')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
+            </div>
           </div>
           <div class="h-60 w-full"><canvas id="chart-rentas"></canvas></div>
         </div>
 
         <div class="glass-card p-4 rounded-2xl space-y-2">
-          <div class="flex justify-between items-center text-xs font-bold text-slate-800 dark:text-slate-200">
+          <div class="flex justify-between items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
             <span>Rescates Pagados por Producto</span>
-            <span id="badge-chart-rescates" class="text-brand-coral font-mono"></span>
+            <div class="flex items-center gap-2">
+              <span id="badge-chart-rescates" class="text-brand-coral font-mono"></span>
+              <button type="button" onclick="captureChartById(this, 'chart-rescates', 'Rescates Pagados por Producto')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
+            </div>
           </div>
           <div class="h-60 w-full"><canvas id="chart-rescates"></canvas></div>
         </div>
 
         <div class="glass-card p-4 rounded-2xl space-y-2">
-          <div class="flex justify-between items-center text-xs font-bold text-slate-800 dark:text-slate-200">
+          <div class="flex justify-between items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
             <span>CT Activo (Etapa de Ahorro)</span>
-            <span id="badge-chart-ct-act" class="text-brand-green font-mono"></span>
+            <div class="flex items-center gap-2">
+              <span id="badge-chart-ct-act" class="text-brand-green font-mono"></span>
+              <button type="button" onclick="captureChartById(this, 'chart-ct-act', 'CT Activo (Etapa de Ahorro)')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
+            </div>
           </div>
           <div class="h-60 w-full"><canvas id="chart-ct-act"></canvas></div>
         </div>
 
         <div class="glass-card p-4 rounded-2xl space-y-2">
-          <div class="flex justify-between items-center text-xs font-bold text-slate-800 dark:text-slate-200">
+          <div class="flex justify-between items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
             <span>CT Pasivo (Etapa de Rentas)</span>
-            <span id="badge-chart-ct-pas" class="text-brand-redDark font-mono"></span>
+            <div class="flex items-center gap-2">
+              <span id="badge-chart-ct-pas" class="text-brand-redDark font-mono"></span>
+              <button type="button" onclick="captureChartById(this, 'chart-ct-pas', 'CT Pasivo (Etapa de Rentas)')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
+            </div>
           </div>
           <div class="h-60 w-full"><canvas id="chart-ct-pas"></canvas></div>
         </div>
@@ -457,17 +1222,23 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         
         <div class="glass-card p-4 rounded-2xl space-y-2">
-          <div class="flex justify-between items-center text-xs font-bold text-slate-800 dark:text-slate-200">
+          <div class="flex justify-between items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
             <span>Flujo Neto Mensual (Primas - Rescates - Rentas)</span>
-            <span id="badge-chart-flujo-neto" class="font-mono font-bold"></span>
+            <div class="flex items-center gap-2">
+              <span id="badge-chart-flujo-neto" class="font-mono font-bold"></span>
+              <button type="button" onclick="captureChartById(this, 'chart-flujo-neto-tab2', 'Flujo Neto Mensual (Primas - Rescates - Rentas)')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
+            </div>
           </div>
           <div class="h-60 w-full"><canvas id="chart-flujo-neto-tab2"></canvas></div>
         </div>
 
         <div class="glass-card p-4 rounded-2xl space-y-2">
-          <div class="flex justify-between items-center text-xs font-bold text-slate-800 dark:text-slate-200">
+          <div class="flex justify-between items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
             <span>Ratio Rescates / Primas (%)</span>
-            <span id="badge-chart-ratio-resc" class="text-brand-coral font-mono"></span>
+            <div class="flex items-center gap-2">
+              <span id="badge-chart-ratio-resc" class="text-brand-coral font-mono"></span>
+              <button type="button" onclick="captureChartById(this, 'chart-ratio-rescates', 'Ratio Rescates / Primas (%)')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
+            </div>
           </div>
           <div class="h-60 w-full"><canvas id="chart-ratio-rescates"></canvas></div>
         </div>
@@ -485,12 +1256,15 @@
         
         <!-- Tabla Rentabilidad en Pesos -->
         <div class="glass-card p-4 rounded-2xl space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-[#4183CA]"></span>
               Rentabilidad de la Cartera en Pesos ($)
             </h3>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-300 font-semibold">Auditada</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-300 font-semibold">Auditada</span>
+              <button type="button" onclick="captureTableById(this, 'tbody-rent-pesos', 'Rentabilidad de la Cartera en Pesos ($)')" class="deck-add-btn" title="Agregar tabla a presentación">+</button>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="table-modern">
@@ -510,12 +1284,15 @@
 
         <!-- Tabla Rentabilidad en Dólares -->
         <div class="glass-card p-4 rounded-2xl space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-[#3AC792]"></span>
               Rentabilidad de la Cartera en Dólares (u$s)
             </h3>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-semibold">Auditada</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-semibold">Auditada</span>
+              <button type="button" onclick="captureTableById(this, 'tbody-rent-dolares', 'Rentabilidad de la Cartera en Dólares (u$s)')" class="deck-add-btn" title="Agregar tabla a presentación">+</button>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="table-modern">
@@ -537,12 +1314,15 @@
 
       <!-- Tabla Comparativa de Benchmarks Macroeconómicos -->
       <div class="glass-card p-4 rounded-2xl space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-brand-gold"></span>
             Benchmarks Macroeconómicos de Referencia (IPC vs. Tipo de Cambio BNA)
           </h3>
-          <span class="text-[10px] font-mono text-slate-500">Fuente: FACPCE / BNA</span>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">Fuente: FACPCE / BNA</span>
+            <button type="button" onclick="captureTableById(this, 'tbody-benchmarks', 'Benchmarks Macroeconómicos de Referencia (IPC vs. Tipo de Cambio BNA)')" class="deck-add-btn" title="Agregar tabla a presentación">+</button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="table-modern">
@@ -564,21 +1344,24 @@
         </div>
       </div>
 
-            <!-- Gráfico Macro Benchmarks con Selector de Períodos y Layout 2/3 + 1/3 -->
-      <div class="glass-card p-4 rounded-2xl space-y-4">
+      <!-- Gráfico Macro Benchmarks con Selector de Períodos y Layout 2/3 + 1/3 -->
+      <div id="macro-benchmarks-card" class="glass-card p-4 rounded-2xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/60 pb-3">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-[#E20039]"></span>
             <span class="text-sm font-bold text-slate-800 dark:text-slate-200">Inflación Mensual (IPC) vs. Variación TC BNA (%)</span>
           </div>
-          <div class="flex items-center gap-1.5 text-xs flex-wrap bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
-            <span class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold px-1">Rango:</span>
-            <button id="btn-macro-12m" onclick="setMacroPeriod('12m')" class="btn-filter active px-2.5 py-1 rounded-lg text-xs transition">L12M</button>
-            <button id="btn-macro-2026-2027" onclick="setMacroPeriod('2026-2027')" class="btn-filter px-2.5 py-1 rounded-lg text-xs transition">Ej. 26/27</button>
-            <button id="btn-macro-2025-2026" onclick="setMacroPeriod('2025-2026')" class="btn-filter px-2.5 py-1 rounded-lg text-xs transition">Ej. 25/26</button>
-            <button id="btn-macro-2024-2025" onclick="setMacroPeriod('2024-2025')" class="btn-filter px-2.5 py-1 rounded-lg text-xs transition">Ej. 24/25</button>
-            <button id="btn-macro-2023-2024" onclick="setMacroPeriod('2023-2024')" class="btn-filter px-2.5 py-1 rounded-lg text-xs transition">Ej. 23/24</button>
-            <button id="btn-macro-all" onclick="setMacroPeriod('all')" class="btn-filter px-2.5 py-1 rounded-lg text-xs transition">Histórico Total (44 Meses)</button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 text-xs flex-wrap bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold px-1">Rango:</span>
+              <button id="btn-macro-12m" onclick="setMacroPeriod('12m')" class="btn-filter active px-2.5 py-1 rounded-lg text-xs transition">L12M</button>
+              <button id="btn-macro-2026-2027" onclick="setMacroPeriod('2026-2027')" class="btn-filter px-2.5 py-1 rounded-lg text-xs transition">Ej. 26/27</button>
+              <button id="btn-macro-2025-2026" onclick="setMacroPeriod('2025-2026')" class="btn-filter px-2.5 py-1 rounded-lg text-xs transition">Ej. 25/26</button>
+              <button id="btn-macro-2024-2025" onclick="setMacroPeriod('2024-2025')" class="btn-filter px-2.5 py-1 rounded-lg text-xs transition">Ej. 24/25</button>
+              <button id="btn-macro-2023-2024" onclick="setMacroPeriod('2023-2024')" class="btn-filter px-2.5 py-1 rounded-lg text-xs transition">Ej. 23/24</button>
+              <button id="btn-macro-all" onclick="setMacroPeriod('all')" class="btn-filter px-2.5 py-1 rounded-lg text-xs transition">Histórico Total (44 Meses)</button>
+            </div>
+            <button type="button" onclick="captureMacroCombinedChart(this)" class="deck-add-btn" title="Agregar vista comparativa completa a presentación">+</button>
           </div>
         </div>
 
@@ -587,12 +1370,15 @@
           
           <!-- 2/3: Gráfico Mensual -->
           <div class="lg:col-span-2 space-y-2 p-3 bg-slate-50/50 dark:bg-slate-900/30 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                 <i class="fas fa-chart-column text-[#E20039]"></i>
                 Evolución Mensual (Barras Agrupadas)
               </span>
-              <span id="macro-monthly-period-tag" class="text-[10px] font-mono text-slate-500"></span>
+              <div class="flex items-center gap-2">
+                <span id="macro-monthly-period-tag" class="text-[10px] font-mono text-slate-500"></span>
+                <button type="button" onclick="captureChartById(this, 'chart-macro-benchmarks', 'Inflación Mensual (IPC) vs. Variación TC BNA (%) — Evolución Mensual')" class="deck-add-btn deck-add-btn-sm" title="Agregar gráfico mensual a presentación">+</button>
+              </div>
             </div>
             <div class="h-64 w-full">
               <canvas id="chart-macro-benchmarks"></canvas>
@@ -601,18 +1387,28 @@
 
           <!-- 1/3: Gráfico Acumulado del Período -->
           <div class="p-3 bg-slate-50/50 dark:bg-slate-900/30 rounded-xl space-y-2 flex flex-col justify-between border border-slate-200/60 dark:border-slate-800/60">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                 <i class="fas fa-chart-bar text-brand-gold"></i>
                 Variación Acumulada
               </span>
-              <span id="badge-macro-accum-tag" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold"></span>
+              <div class="flex items-center gap-1.5">
+                <span id="badge-macro-accum-tag" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold"></span>
+                <button type="button" onclick="captureChartById(this, 'chart-macro-accum', 'Inflación (IPC) vs. Tipo de Cambio BNA — Variación Acumulada')" class="deck-add-btn deck-add-btn-sm" title="Agregar gráfico acumulado a presentación">+</button>
+              </div>
             </div>
             <div class="h-44 w-full">
               <canvas id="chart-macro-accum"></canvas>
             </div>
-            <div id="macro-accum-kpis" class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800/60 text-center text-xs">
-              <!-- KPI badges poblados dinámicamente -->
+            <div class="pt-2 border-t border-slate-200/60 dark:border-slate-800/60 space-y-1.5">
+              <div class="flex justify-end">
+                <button type="button" onclick="captureKpiPanel(this, 'macro-accum-kpis', 'Variación Acumulada IPC vs. Tipo de Cambio BNA')" class="deck-panel-btn !text-[10px] !py-0.5 !px-2" title="Agregar ambos indicadores macro a presentación">
+                  <span>+ Agregar panel KPI a presentación</span>
+                </button>
+              </div>
+              <div id="macro-accum-kpis" class="grid grid-cols-2 gap-2 text-center text-xs">
+                <!-- KPI badges poblados dinámicamente -->
+              </div>
             </div>
           </div>
 
@@ -640,6 +1436,7 @@
               <i class="fas fa-file-code text-brand-blue"></i>
               <span>Exportar JSON</span>
             </button>
+            <button type="button" onclick="captureTableById(this, 'tbody-master-table', 'Matriz Histórica de Series Cronológicas')" class="deck-add-btn" title="Agregar tabla a presentación">+</button>
           </div>
         </div>
 
@@ -676,6 +1473,143 @@
     <div class="font-medium">La Segunda Seguros de Retiro S.A. •</div>
     <div class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Cifras en Pesos ($) y Dólares (u$s) sujetas a normas de valuación SSN y FACPCE.</div>
   </footer>
+
+  <!-- ======================================================== -->
+  <!-- COMPONENTES UI DEL ARMADOR DE PRESENTACIONES (DECK)      -->
+  <!-- ======================================================== -->
+
+  <!-- Toast de confirmación de captura -->
+  <div id="deck-toast" class="fixed bottom-5 right-5 z-[80] px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold shadow-xl border border-slate-700 flex items-center gap-2.5 transition-all duration-200 opacity-0 translate-y-3 pointer-events-none">
+    <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[11px]"><i class="fas fa-check"></i></span>
+    <span id="deck-toast-text">Elemento agregado a la presentación</span>
+  </div>
+
+  <!-- Backdrop y Drawer Lateral Derecho -->
+  <div id="deck-drawer-backdrop" class="deck-drawer-backdrop" onclick="closeDeckDrawer()"></div>
+  <aside id="deck-drawer" class="deck-drawer" aria-label="Armador de Presentación Ejecutiva">
+    <!-- Encabezado del Drawer -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900/50 flex items-center justify-center text-brand-red">
+          <i class="fas fa-file-pdf text-sm"></i>
+        </div>
+        <div>
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white leading-tight">Armador de Presentación</h2>
+          <p id="deck-drawer-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">0 elementos • 1 diapositiva (16:9)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-deck-clear" type="button" onclick="clearDeckItems()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 border border-transparent hover:border-red-200 dark:hover:border-red-900/50 transition cursor-pointer" title="Vaciar todos los elementos capturados">
+          <i class="fas fa-trash-alt mr-1"></i>Vaciar
+        </button>
+        <button type="button" onclick="closeDeckDrawer()" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center transition cursor-pointer" title="Cerrar panel">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Cuerpo desplazable del Drawer -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-4">
+      
+      <!-- Configuración de Portada -->
+      <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input id="deck-cover-toggle" type="checkbox" checked onchange="toggleDeckCover(this.checked)" class="w-4 h-4 accent-[#E20039] rounded cursor-pointer">
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Incluir Portada Institucional (Diapositiva 1)</span>
+          </label>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-red-100 dark:bg-red-950/70 text-brand-red font-semibold">16:9</span>
+        </div>
+
+        <div id="deck-cover-fields" class="space-y-2.5 pt-1">
+          <!-- Miniatura en vivo de Portada -->
+          <div class="flex items-start gap-3">
+            <div id="deck-cover-mini-preview" class="deck-thumb-box !border-red-900/40" style="background: linear-gradient(135deg, #b91f38 0%, #e4002b 58%, #f2385a 100%);">
+              <!-- Poblado dinámicamente -->
+            </div>
+            <div class="flex-1 space-y-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Título de portada</label>
+                <input id="deck-cover-title-input" type="text" oninput="updateDeckCoverMeta('title', this.value)" class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-brand-red" placeholder="Título principal de la presentación">
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Subtítulo / Reunión</label>
+                <input id="deck-cover-subtitle-input" type="text" oninput="updateDeckCoverMeta('subtitle', this.value)" class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-brand-red" placeholder="Subtítulo o período de corte">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opción de agrupación automática de KPIs sueltos consecutivos -->
+      <div class="rounded-xl border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2 bg-white dark:bg-slate-900/30">
+        <label class="flex items-center gap-2 cursor-pointer select-none text-xs text-slate-700 dark:text-slate-300">
+          <input id="deck-group-kpis-toggle" type="checkbox" checked onchange="toggleDeckGroupKpis(this.checked)" class="w-4 h-4 accent-[#E20039] rounded cursor-pointer">
+          <span>Agrupar tarjetas KPI sueltas consecutivas <span class="text-[10px] text-slate-400 font-mono">(máx. 4/slide)</span></span>
+        </label>
+      </div>
+
+      <!-- Lista numerada de elementos capturados con miniaturas -->
+      <div id="deck-items-list" class="space-y-3">
+        <!-- Poblado dinámicamente -->
+      </div>
+
+    </div>
+
+    <!-- Pie de acciones del Drawer -->
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/80 grid grid-cols-2 gap-2.5">
+      <button type="button" onclick="openDeckPreview(0)" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+        <i class="fas fa-expand"></i>
+        <span>Vista Previa</span>
+      </button>
+      <button type="button" onclick="exportDeckToPdf()" class="px-3.5 py-2.5 rounded-xl bg-brand-red hover:bg-brand-redDark text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-red-600/25 transition cursor-pointer">
+        <i class="fas fa-file-export"></i>
+        <span>Exportar / Generar PDF</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Modal de Vista Previa Interactiva a Pantalla Completa (16:9 - Estilo Balances Mercado Asegurador) -->
+  <div id="deck-preview-modal" class="fixed inset-0 z-[75] hidden flex-col bg-[#121216]/95 select-none">
+    <!-- Barra superior de Vista Previa -->
+    <div class="px-5 py-2.5 bg-[#1e1e22]/95 border-b border-white/10 flex items-center justify-between gap-4 text-white flex-shrink-0 flex-wrap">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="deck-preview-slide-title" class="text-[13px] font-bold text-white truncate">Vista Previa 16:9</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[11.5px] font-semibold" id="deck-preview-counter">Slide 1 de 1</span>
+      </div>
+
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button type="button" onclick="stepDeckPreview(-1)" id="btn-preview-prev" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" title="Diapositiva anterior (←)">
+          <span>← Anterior</span>
+        </button>
+        <button type="button" onclick="stepDeckPreview(1)" id="btn-preview-next" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" title="Diapositiva siguiente (→)">
+          <span>Siguiente →</span>
+        </button>
+        <button type="button" onclick="exportDeckToPdf()" class="px-3.5 py-1.5 rounded-lg bg-[#e20039] hover:bg-[#b91f38] text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition cursor-pointer">
+          <span>Exportar / Generar PDF</span>
+        </button>
+        <button type="button" onclick="closeDeckPreview()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer" title="Cerrar vista previa (Esc)">
+          <span>✕ Cerrar (Esc)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Escenario central escalado 16:9 -->
+    <div id="deck-preview-viewport" class="flex-1 min-h-0 flex items-center justify-center p-4 md:p-5 overflow-hidden relative">
+      <div id="deck-preview-scale-wrap" class="deck-preview-stage">
+        <!-- Diapositiva activa renderizada aquí -->
+      </div>
+    </div>
+
+    <!-- Tira inferior de navegación rápida por píldoras (Portada, Slide 2, Slide 3...) -->
+    <div id="deck-preview-dots" class="px-4 py-2.5 bg-[#18181c]/95 border-t border-white/10 flex items-center justify-center gap-1.5 overflow-x-auto flex-shrink-0"></div>
+  </div>
+
+  <!-- Contenedor oculto para medición exacta de paginación de tablas -->
+  <div id="deck-measure-root" aria-hidden="true"></div>
+
+  <!-- Contenedor raíz exclusivo para exportación vectorial nativa @media print -->
+  <div id="deck-print-root" aria-hidden="true"></div>
 
   <!-- ======================================================== -->
   <!-- MOTOR JAVASCRIPT ACTUARIAL (REACTIVO & MULTIDIMENSIONAL) -->
@@ -1294,14 +2228,25 @@
       // Actualizar KPIs de resumen inferior
       const kpisSummary = document.getElementById('macro-accum-kpis');
       if (kpisSummary) {
+        const ipcFmt = `+${ipcAccumPct.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+        const tcFmt = `+${tcAccumPct.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+        const macroRangeTxt = `${DATES[start]} a ${DATES[end]}`;
         kpisSummary.innerHTML = `
-          <div class="p-2 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200/60 dark:border-red-900/60">
-            <div class="text-[10px] text-slate-500 dark:text-slate-400">IPC Acumulado</div>
-            <div class="text-sm font-bold font-mono text-[#E20039]">+${ipcAccumPct.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</div>
+          <div data-kpi-card="1" data-kpi-accent="#E20039" data-kpi-tone="red" data-kpi-icon="fa-chart-line" class="p-2 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200/60 dark:border-red-900/60 text-left space-y-0.5">
+            <div class="flex items-center justify-between gap-1">
+              <span data-kpi-label class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">IPC Acumulado</span>
+              <button type="button" onclick="captureSingleKpi(this, 'Benchmarks Macroeconómicos')" class="deck-add-btn deck-add-btn-sm !w-4 !h-4 !min-w-[16px] !text-[11px]" title="Agregar tarjeta KPI a presentación">+</button>
+            </div>
+            <div data-kpi-value class="text-sm font-bold font-mono text-[#E20039]">${ipcFmt}</div>
+            <div data-kpi-footer class="text-[9px] text-slate-400 font-mono">${macroRangeTxt}</div>
           </div>
-          <div class="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-900/60">
-            <div class="text-[10px] text-slate-500 dark:text-slate-400">Var. TC BNA</div>
-            <div class="text-sm font-bold font-mono text-[#B45309] dark:text-[#F8CC59]">+${tcAccumPct.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</div>
+          <div data-kpi-card="1" data-kpi-accent="#F8CC59" data-kpi-tone="amber" data-kpi-icon="fa-dollar-sign" class="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-900/60 text-left space-y-0.5">
+            <div class="flex items-center justify-between gap-1">
+              <span data-kpi-label class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Var. TC BNA</span>
+              <button type="button" onclick="captureSingleKpi(this, 'Benchmarks Macroeconómicos')" class="deck-add-btn deck-add-btn-sm !w-4 !h-4 !min-w-[16px] !text-[11px]" title="Agregar tarjeta KPI a presentación">+</button>
+            </div>
+            <div data-kpi-value class="text-sm font-bold font-mono text-[#B45309] dark:text-[#F8CC59]">${tcFmt}</div>
+            <div data-kpi-footer class="text-[9px] text-slate-400 font-mono">${macroRangeTxt}</div>
           </div>
         `;
       }
@@ -1394,37 +2339,46 @@
       const ctGrid = document.getElementById('kpi-ct-grid');
       if (ctGrid) {
         ctGrid.innerHTML = `
-          <div class="glass-card p-4 rounded-2xl space-y-2 border-l-4 border-brand-red">
-            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
-              <span>Compromiso Técnico Total</span>
-              <span class="w-6 h-6 rounded-full bg-red-100 dark:bg-red-950/60 text-brand-red flex items-center justify-center text-[10px]"><i class="fas fa-vault"></i></span>
+          <div data-kpi-card="1" data-kpi-accent="#E20039" data-kpi-tone="slate" data-kpi-icon="fa-vault" class="glass-card p-4 rounded-2xl space-y-2 border-l-4 border-brand-red">
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <span data-kpi-label>Compromiso Técnico Total</span>
+              <div class="flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-full bg-red-100 dark:bg-red-950/60 text-brand-red flex items-center justify-center text-[10px]"><i class="fas fa-vault"></i></span>
+                <button type="button" onclick="captureSingleKpi(this, 'Compromisos Técnicos')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+              </div>
             </div>
-            <div class="text-xl font-bold font-mono text-slate-900 dark:text-white">${formatInMillions(ctCurr)}</div>
-            <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/40">
+            <div data-kpi-value class="text-xl font-bold font-mono text-slate-900 dark:text-white">${formatInMillions(ctCurr)}</div>
+            <div data-kpi-footer class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/40">
               <span class="text-slate-500">Var. Interanual: ${formatVarBadge(ctCurr, ctPrevYear, ctIpcAdjusted)}</span>
               <span class="text-slate-500">Mensual: ${formatVarBadge(ctCurr, ctPrevMonth, ctIpcAdjusted)}</span>
             </div>
           </div>
 
-          <div class="glass-card p-4 rounded-2xl space-y-2 border-l-4 border-[#3AC792]">
-            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
-              <span>Ahorro (Etapa Activa)</span>
-              <span class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-[#3AC792] flex items-center justify-center text-[10px]"><i class="fas fa-piggy-bank"></i></span>
+          <div data-kpi-card="1" data-kpi-accent="#3AC792" data-kpi-tone="green" data-kpi-icon="fa-piggy-bank" class="glass-card p-4 rounded-2xl space-y-2 border-l-4 border-[#3AC792]">
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <span data-kpi-label>Ahorro (Etapa Activa)</span>
+              <div class="flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-[#3AC792] flex items-center justify-center text-[10px]"><i class="fas fa-piggy-bank"></i></span>
+                <button type="button" onclick="captureSingleKpi(this, 'Compromisos Técnicos')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+              </div>
             </div>
-            <div class="text-xl font-bold font-mono text-[#047857] dark:text-[#3AC792]">${formatInMillions(ctActFinal)}</div>
-            <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/40 text-slate-500">
+            <div data-kpi-value class="text-xl font-bold font-mono text-[#047857] dark:text-[#3AC792]">${formatInMillions(ctActFinal)}</div>
+            <div data-kpi-footer class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/40 text-slate-500">
               <span>Participación s/ Total:</span>
               <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">${formatPercent(ctCurr > 0 ? ctActFinal / ctCurr : 0)}</span>
             </div>
           </div>
 
-          <div class="glass-card p-4 rounded-2xl space-y-2 border-l-4 border-[#4183CA]">
-            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
-              <span>Rentas (Etapa Pasiva)</span>
-              <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-950/60 text-[#4183CA] flex items-center justify-center text-[10px]"><i class="fas fa-hand-holding-usd"></i></span>
+          <div data-kpi-card="1" data-kpi-accent="#4183CA" data-kpi-tone="blue" data-kpi-icon="fa-hand-holding-usd" class="glass-card p-4 rounded-2xl space-y-2 border-l-4 border-[#4183CA]">
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <span data-kpi-label>Rentas (Etapa Pasiva)</span>
+              <div class="flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-950/60 text-[#4183CA] flex items-center justify-center text-[10px]"><i class="fas fa-hand-holding-usd"></i></span>
+                <button type="button" onclick="captureSingleKpi(this, 'Compromisos Técnicos')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+              </div>
             </div>
-            <div class="text-xl font-bold font-mono text-[#1D4ED8] dark:text-[#4183CA]">${formatInMillions(ctPasFinal)}</div>
-            <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/40 text-slate-500">
+            <div data-kpi-value class="text-xl font-bold font-mono text-[#1D4ED8] dark:text-[#4183CA]">${formatInMillions(ctPasFinal)}</div>
+            <div data-kpi-footer class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/40 text-slate-500">
               <span>Participación s/ Total:</span>
               <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">${formatPercent(ctCurr > 0 ? ctPasFinal / ctCurr : 0)}</span>
             </div>
@@ -1473,36 +2427,56 @@
       if (flujosGrid) {
         const ratioRescates = ctCurr > 0 ? (sumRescates / ctCurr) : 0;
         const flujoNeto = sumPrimas - sumRentas - sumRescates;
+        const netTone = flujoNeto >= 0 ? 'green' : 'red';
+        const netAccent = flujoNeto >= 0 ? '#3AC792' : '#E20039';
         flujosGrid.innerHTML = `
-          <div class="glass-card p-3 rounded-xl space-y-1">
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">Primas Emitidas</div>
-            <div class="text-sm font-bold font-mono text-[#047857] dark:text-[#3AC792]">${formatInMillions(sumPrimas)}</div>
-            <div class="text-[10px]">${hasValidPrev ? formatVarBadge(sumPrimas, prevPrimas, flujosIpcAdjusted) : '<span class="text-slate-400">Base</span>'}</div>
+          <div data-kpi-card="1" data-kpi-accent="#3AC792" data-kpi-tone="green" data-kpi-icon="fa-arrow-trend-up" class="glass-card p-3 rounded-xl space-y-1">
+            <div class="flex items-center justify-between gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <span data-kpi-label class="truncate">Primas Emitidas</span>
+              <button type="button" onclick="captureSingleKpi(this, 'Flujos Operativos')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+            </div>
+            <div data-kpi-value class="text-sm font-bold font-mono text-[#047857] dark:text-[#3AC792]">${formatInMillions(sumPrimas)}</div>
+            <div data-kpi-footer class="text-[10px]">${hasValidPrev ? formatVarBadge(sumPrimas, prevPrimas, flujosIpcAdjusted) : '<span class="text-slate-400">Base</span>'}</div>
           </div>
-          <div class="glass-card p-3 rounded-xl space-y-1">
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">Rentas Pagadas</div>
-            <div class="text-sm font-bold font-mono text-[#1D4ED8] dark:text-[#4183CA]">${formatInMillions(sumRentas)}</div>
-            <div class="text-[10px]">${hasValidPrev ? formatVarBadge(sumRentas, prevRentas, flujosIpcAdjusted) : '<span class="text-slate-400">Base</span>'}</div>
+          <div data-kpi-card="1" data-kpi-accent="#4183CA" data-kpi-tone="blue" data-kpi-icon="fa-coins" class="glass-card p-3 rounded-xl space-y-1">
+            <div class="flex items-center justify-between gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <span data-kpi-label class="truncate">Rentas Pagadas</span>
+              <button type="button" onclick="captureSingleKpi(this, 'Flujos Operativos')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+            </div>
+            <div data-kpi-value class="text-sm font-bold font-mono text-[#1D4ED8] dark:text-[#4183CA]">${formatInMillions(sumRentas)}</div>
+            <div data-kpi-footer class="text-[10px]">${hasValidPrev ? formatVarBadge(sumRentas, prevRentas, flujosIpcAdjusted) : '<span class="text-slate-400">Base</span>'}</div>
           </div>
-          <div class="glass-card p-3 rounded-xl space-y-1">
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">Rescates Pagados</div>
-            <div class="text-sm font-bold font-mono text-[#DC2626] dark:text-[#FF4C60]">${formatInMillions(sumRescates)}</div>
-            <div class="text-[10px]">${hasValidPrev ? formatVarBadge(sumRescates, prevRescates, flujosIpcAdjusted) : '<span class="text-slate-400">Base</span>'}</div>
+          <div data-kpi-card="1" data-kpi-accent="#E20039" data-kpi-tone="red" data-kpi-icon="fa-wallet" class="glass-card p-3 rounded-xl space-y-1">
+            <div class="flex items-center justify-between gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <span data-kpi-label class="truncate">Rescates Pagados</span>
+              <button type="button" onclick="captureSingleKpi(this, 'Flujos Operativos')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+            </div>
+            <div data-kpi-value class="text-sm font-bold font-mono text-[#DC2626] dark:text-[#FF4C60]">${formatInMillions(sumRescates)}</div>
+            <div data-kpi-footer class="text-[10px]">${hasValidPrev ? formatVarBadge(sumRescates, prevRescates, flujosIpcAdjusted) : '<span class="text-slate-400">Base</span>'}</div>
           </div>
-          <div class="glass-card p-3 rounded-xl space-y-1">
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">Ratio Rescate / CT</div>
-            <div class="text-sm font-bold font-mono text-[#B45309] dark:text-[#F8CC59]">${formatPercent(ratioRescates)}</div>
-            <div class="text-[10px] text-slate-400">s/ CT de Cierre</div>
+          <div data-kpi-card="1" data-kpi-accent="#F8CC59" data-kpi-tone="amber" data-kpi-icon="fa-percent" class="glass-card p-3 rounded-xl space-y-1">
+            <div class="flex items-center justify-between gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <span data-kpi-label class="truncate">Ratio Rescate / CT</span>
+              <button type="button" onclick="captureSingleKpi(this, 'Flujos Operativos')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+            </div>
+            <div data-kpi-value class="text-sm font-bold font-mono text-[#B45309] dark:text-[#F8CC59]">${formatPercent(ratioRescates)}</div>
+            <div data-kpi-footer class="text-[10px] text-slate-400">s/ CT de Cierre</div>
           </div>
-          <div class="glass-card p-3 rounded-xl space-y-1">
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">Pases a Pasividad</div>
-            <div class="text-sm font-bold font-mono text-purple-600 dark:text-purple-400">${formatInMillions(sumPases)}</div>
-            <div class="text-[10px] text-slate-400">Transición Etapas</div>
+          <div data-kpi-card="1" data-kpi-accent="#9333EA" data-kpi-tone="purple" data-kpi-icon="fa-random" class="glass-card p-3 rounded-xl space-y-1">
+            <div class="flex items-center justify-between gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <span data-kpi-label class="truncate">Pases a Pasividad</span>
+              <button type="button" onclick="captureSingleKpi(this, 'Flujos Operativos')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+            </div>
+            <div data-kpi-value class="text-sm font-bold font-mono text-purple-600 dark:text-purple-400">${formatInMillions(sumPases)}</div>
+            <div data-kpi-footer class="text-[10px] text-slate-400">Transición Etapas</div>
           </div>
-          <div class="glass-card p-3 rounded-xl space-y-1">
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">Flujo Neto Período</div>
-            <div class="text-sm font-bold font-mono ${flujoNeto >= 0 ? 'text-[#047857] dark:text-[#3AC792]' : 'text-[#DC2626] dark:text-[#FF4C60]'}">${formatInMillions(flujoNeto)}</div>
-            <div class="text-[10px] text-slate-400">Primas - Egresos</div>
+          <div data-kpi-card="1" data-kpi-accent="${netAccent}" data-kpi-tone="${netTone}" data-kpi-icon="fa-scale-balanced" class="glass-card p-3 rounded-xl space-y-1">
+            <div class="flex items-center justify-between gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <span data-kpi-label class="truncate">Flujo Neto Período</span>
+              <button type="button" onclick="captureSingleKpi(this, 'Flujos Operativos')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+            </div>
+            <div data-kpi-value class="text-sm font-bold font-mono ${flujoNeto >= 0 ? 'text-[#047857] dark:text-[#3AC792]' : 'text-[#DC2626] dark:text-[#FF4C60]'}">${formatInMillions(flujoNeto)}</div>
+            <div data-kpi-footer class="text-[10px] text-slate-400">Primas - Egresos</div>
           </div>
         `;
       }
@@ -1515,37 +2489,46 @@
       const asegGrid = document.getElementById('kpi-asegurados-grid');
       if (asegGrid) {
         asegGrid.innerHTML = `
-          <div class="glass-card p-4 rounded-2xl space-y-2 border-l-4 border-[#3AC792]">
-            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
-              <span>Total Pólizas & Certificados</span>
-              <span class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-[#3AC792] flex items-center justify-center text-[10px]"><i class="fas fa-users"></i></span>
+          <div data-kpi-card="1" data-kpi-accent="#3AC792" data-kpi-tone="slate" data-kpi-icon="fa-users" class="glass-card p-4 rounded-2xl space-y-2 border-l-4 border-[#3AC792]">
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <span data-kpi-label>Total Pólizas & Certificados</span>
+              <div class="flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-[#3AC792] flex items-center justify-center text-[10px]"><i class="fas fa-users"></i></span>
+                <button type="button" onclick="captureSingleKpi(this, 'Asegurados y Cuentas Activas')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+              </div>
             </div>
-            <div class="text-xl font-bold font-mono text-slate-900 dark:text-white">${formatNumber(asegCurr)}</div>
-            <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/40 text-slate-500">
+            <div data-kpi-value class="text-xl font-bold font-mono text-slate-900 dark:text-white">${formatNumber(asegCurr)}</div>
+            <div data-kpi-footer class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/40 text-slate-500">
               <span>Var. Interanual: ${formatVarBadge(asegCurr, asegPrevYear, false)}</span>
               <span>Mensual: ${formatVarBadge(asegCurr, asegPrevMonth, false)}</span>
             </div>
           </div>
 
-          <div class="glass-card p-4 rounded-2xl space-y-2 border-l-4 border-[#4183CA]">
-            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
-              <span>Asegurados Activos (Ahorro)</span>
-              <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-950/60 text-[#4183CA] flex items-center justify-center text-[10px]"><i class="fas fa-user-shield"></i></span>
+          <div data-kpi-card="1" data-kpi-accent="#4183CA" data-kpi-tone="blue" data-kpi-icon="fa-user-shield" class="glass-card p-4 rounded-2xl space-y-2 border-l-4 border-[#4183CA]">
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <span data-kpi-label>Asegurados Activos (Ahorro)</span>
+              <div class="flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-950/60 text-[#4183CA] flex items-center justify-center text-[10px]"><i class="fas fa-user-shield"></i></span>
+                <button type="button" onclick="captureSingleKpi(this, 'Asegurados y Cuentas Activas')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+              </div>
             </div>
-            <div class="text-xl font-bold font-mono text-[#1D4ED8] dark:text-[#4183CA]">${formatNumber(fullAsegAct[end] || 0)}</div>
-            <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/40 text-slate-500">
+            <div data-kpi-value class="text-xl font-bold font-mono text-[#1D4ED8] dark:text-[#4183CA]">${formatNumber(fullAsegAct[end] || 0)}</div>
+            <div data-kpi-footer class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/40 text-slate-500">
               <span>Participación:</span>
               <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">${formatPercent(asegCurr > 0 ? (fullAsegAct[end] || 0) / asegCurr : 0)}</span>
             </div>
           </div>
 
-          <div class="glass-card p-4 rounded-2xl space-y-2 border-l-4 border-[#E20039]">
-            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
-              <span>Beneficiarios Pasivos (Rentas)</span>
-              <span class="w-6 h-6 rounded-full bg-red-100 dark:bg-red-950/60 text-[#E20039] flex items-center justify-center text-[10px]"><i class="fas fa-user-check"></i></span>
+          <div data-kpi-card="1" data-kpi-accent="#E20039" data-kpi-tone="red" data-kpi-icon="fa-user-check" class="glass-card p-4 rounded-2xl space-y-2 border-l-4 border-[#E20039]">
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <span data-kpi-label>Beneficiarios Pasivos (Rentas)</span>
+              <div class="flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-full bg-red-100 dark:bg-red-950/60 text-[#E20039] flex items-center justify-center text-[10px]"><i class="fas fa-user-check"></i></span>
+                <button type="button" onclick="captureSingleKpi(this, 'Asegurados y Cuentas Activas')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+              </div>
             </div>
-            <div class="text-xl font-bold font-mono text-[#DC2626] dark:text-[#FF4C60]">${formatNumber(fullAsegPas[end] || 0)}</div>
-            <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/40 text-slate-500">
+            <div data-kpi-value class="text-xl font-bold font-mono text-[#DC2626] dark:text-[#FF4C60]">${formatNumber(fullAsegPas[end] || 0)}</div>
+            <div data-kpi-footer class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/40 text-slate-500">
               <span>Participación:</span>
               <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">${formatPercent(asegCurr > 0 ? (fullAsegPas[end] || 0) / asegCurr : 0)}</span>
             </div>
@@ -2480,7 +3463,1653 @@
 
 
 
-    // 14. INICIALIZACIÓN ROBUSTA Y SEGURA
+    // ========================================================
+    // 14. ARMADOR DE PRESENTACIONES EJECUTIVAS EN PDF (100% OFFLINE)
+    // ========================================================
+    const DECK_STORAGE_KEY = 'tablero_retiro_deck_v1';
+    const DEFAULT_SOURCE_FOOTER = 'La Segunda Seguros de Retiro S.A. · Tablero Actuarial y Financiero (Fuente: SSN / FACPCE)';
+    const BENCHMARK_SOURCE_FOOTER = 'La Segunda Seguros de Retiro S.A. · Tablero Actuarial y Financiero (Fuente: FACPCE / BNA)';
+
+    const DECK_BRAND_LOGO_SVG = `<svg class="brand-logo-svg" viewBox="0 0 799.37 178.23" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="La Segunda Seguros"><title>La Segunda Seguros</title><g fill="#ffffff" fill-rule="nonzero"><path d="M382.24 178.23C379.92 178.23 377.93 177.84 376.3 177.07C374.66 176.31 373.4 175.25 372.53 173.89C371.66 172.53 371.23 171 371.23 169.28L374.99 169.28C374.99 170.13 375.21 170.97 375.66 171.82C376.11 172.66 376.86 173.36 377.93 173.93C378.99 174.49 380.43 174.77 382.24 174.77C383.93 174.77 385.31 174.52 386.39 174.02C387.46 173.52 388.26 172.87 388.77 172.07C389.28 171.26 389.54 170.38 389.54 169.44C389.54 168.29 389.04 167.33 388.04 166.58C387.04 165.82 385.58 165.36 383.67 165.18L380.56 164.91C378.07 164.7 376.09 163.94 374.61 162.61C373.12 161.28 372.38 159.52 372.38 157.35C372.38 155.63 372.8 154.14 373.63 152.86C374.46 151.58 375.62 150.57 377.1 149.84C378.59 149.12 380.31 148.75 382.28 148.75C384.23 148.75 385.94 149.11 387.43 149.82C388.91 150.54 390.07 151.55 390.9 152.84C391.73 154.13 392.15 155.67 392.15 157.46L388.39 157.46C388.39 156.57 388.17 155.72 387.75 154.93C387.33 154.14 386.67 153.48 385.78 152.97C384.88 152.46 383.72 152.2 382.28 152.2C380.9 152.2 379.76 152.45 378.85 152.93C377.94 153.42 377.26 154.05 376.81 154.83C376.37 155.61 376.14 156.45 376.14 157.35C376.14 158.37 376.54 159.28 377.33 160.07C378.12 160.87 379.3 161.33 380.86 161.45L383.97 161.72C385.89 161.88 387.55 162.28 388.94 162.93C390.34 163.58 391.41 164.45 392.17 165.54C392.92 166.63 393.3 167.93 393.3 169.44C393.3 171.15 392.84 172.67 391.92 174C391 175.33 389.7 176.37 388.04 177.11C386.38 177.85 384.45 178.23 382.24 178.23Z"/><path d="M409.11 174.16L423.58 174.16L423.58 177.54L409.11 177.54ZM409.11 177.53ZM409.11 161.61L422.39 161.61L422.39 164.99L409.11 164.99ZM409.11 164.99ZM409.11 149.52L423.2 149.52L423.2 152.9L409.11 152.9ZM409.11 152.9ZM406.12 149.52L409.88 149.52L409.88 177.54L406.12 177.54Z"/><path d="M447.84 163.95L462.84 163.95L462.84 167.1L447.84 167.1ZM447.84 167.1ZM448.84 178.23C446.66 178.23 444.69 177.87 442.93 177.15C441.16 176.44 439.64 175.42 438.38 174.12C437.11 172.81 436.13 171.27 435.44 169.49C434.75 167.72 434.4 165.78 434.4 163.68L434.4 162.84C434.4 161.05 434.72 159.31 435.35 157.64C435.97 155.96 436.88 154.45 438.07 153.11C439.26 151.76 440.71 150.7 442.43 149.92C444.14 149.14 446.07 148.75 448.22 148.75C450.55 148.75 452.62 149.19 454.44 150.08C456.26 150.96 457.71 152.19 458.82 153.76C459.91 155.33 460.56 157.15 460.73 159.23L456.9 159.23C456.72 157.67 456.2 156.37 455.36 155.33C454.52 154.3 453.47 153.52 452.23 152.99C450.99 152.47 449.65 152.2 448.22 152.2C446.76 152.2 445.42 152.47 444.19 152.99C442.96 153.52 441.91 154.26 441.03 155.24C440.14 156.21 439.46 157.37 438.97 158.73C438.49 160.09 438.24 161.61 438.24 163.3C438.24 165.22 438.51 166.9 439.03 168.34C439.55 169.79 440.29 170.99 441.24 171.95C442.18 172.91 443.3 173.63 444.6 174.12C445.89 174.61 447.3 174.85 448.84 174.85C451.01 174.85 452.92 174.41 454.57 173.52C456.22 172.64 457.47 171.5 458.32 170.09L456.93 174.66L456.93 166.33L460.46 166.33L460.46 173.01C459.21 174.64 457.6 175.92 455.63 176.84C453.66 177.76 451.39 178.23 448.84 178.23Z"/><path d="M485.83 178.23C483.3 178.23 481.17 177.73 479.44 176.75C477.72 175.76 476.41 174.38 475.53 172.6C474.65 170.83 474.21 168.76 474.21 166.4L474.21 149.52L477.97 149.52L477.97 166.87C477.97 168.43 478.27 169.8 478.87 170.99C479.47 172.18 480.36 173.11 481.54 173.77C482.71 174.44 484.15 174.77 485.83 174.77C487.52 174.77 488.95 174.45 490.11 173.79C491.28 173.14 492.16 172.22 492.76 171.03C493.36 169.84 493.66 168.45 493.66 166.87L493.66 149.52L497.42 149.52L497.42 166.4C497.42 168.76 496.99 170.83 496.12 172.6C495.25 174.38 493.96 175.76 492.24 176.75C490.53 177.73 488.39 178.23 485.83 178.23Z"/><path d="M528.63 177.53L522.91 164.6L526.94 164.6L532.81 177.53ZM514.54 165.52L514.54 162.18L523.21 162.18C524.85 162.18 526.05 161.75 526.82 160.9C527.59 160.04 527.97 158.88 527.97 157.42C527.97 155.97 527.58 154.81 526.78 153.95C525.99 153.09 524.8 152.67 523.21 152.67L514.54 152.67L514.54 149.36L522.48 149.36C524.56 149.36 526.28 149.67 527.67 150.29C529.05 150.9 530.08 151.79 530.78 152.95C531.47 154.12 531.81 155.5 531.81 157.12L531.81 157.73C531.81 159.34 531.47 160.73 530.78 161.89C530.08 163.06 529.05 163.96 527.67 164.58C526.28 165.21 524.56 165.52 522.48 165.52ZM511.55 149.36L515.31 149.36L515.31 177.53L511.55 177.53Z"/><path d="M557.56 174.77C559.2 174.77 560.68 174.46 562 173.85C563.31 173.24 564.43 172.4 565.35 171.34C566.27 170.27 566.98 169.07 567.46 167.73C567.95 166.39 568.19 164.97 568.19 163.49C568.19 161.93 567.95 160.47 567.46 159.11C566.98 157.76 566.27 156.56 565.35 155.52C564.43 154.49 563.31 153.68 562 153.09C560.68 152.5 559.2 152.21 557.56 152.21C555.93 152.21 554.45 152.5 553.13 153.09C551.81 153.68 550.69 154.49 549.77 155.52C548.85 156.56 548.15 157.76 547.66 159.11C547.18 160.47 546.93 161.93 546.93 163.49C546.93 164.97 547.18 166.39 547.66 167.73C548.15 169.07 548.85 170.27 549.77 171.34C550.69 172.4 551.81 173.24 553.13 173.85C554.45 174.46 555.93 174.77 557.56 174.77ZM557.56 178.23C555.06 178.23 552.89 177.78 551.08 176.88C549.26 175.99 547.76 174.81 546.59 173.35C545.41 171.89 544.53 170.33 543.96 168.67C543.38 167.01 543.09 165.41 543.09 163.87L543.09 163.03C543.09 161.36 543.39 159.69 543.98 158C544.57 156.31 545.46 154.77 546.66 153.38C547.87 151.98 549.37 150.86 551.17 150.02C552.98 149.17 555.11 148.75 557.56 148.75C560.02 148.75 562.15 149.17 563.95 150.02C565.76 150.86 567.26 151.98 568.46 153.38C569.66 154.77 570.56 156.31 571.15 158C571.74 159.69 572.03 161.36 572.03 163.03L572.03 163.87C572.03 165.41 571.74 167.01 571.17 168.67C570.59 170.33 569.72 171.89 568.54 173.35C567.36 174.81 565.87 175.99 564.05 176.88C562.23 177.78 560.07 178.23 557.56 178.23Z"/><path d="M593.83 178.23C591.5 178.23 589.52 177.84 587.88 177.07C586.24 176.31 584.99 175.25 584.12 173.89C583.25 172.53 582.82 171 582.82 169.28L586.58 169.28C586.58 170.13 586.8 170.97 587.25 171.82C587.7 172.66 588.45 173.36 589.51 173.93C590.57 174.49 592.01 174.77 593.83 174.77C595.52 174.77 596.9 174.52 597.98 174.02C599.05 173.52 599.84 172.87 600.35 172.07C600.87 171.26 601.12 170.38 601.12 169.44C601.12 168.29 600.62 167.33 599.63 166.58C598.63 165.82 597.17 165.36 595.25 165.18L592.14 164.91C589.66 164.7 587.68 163.94 586.19 162.61C584.71 161.28 583.97 159.52 583.97 157.35C583.97 155.63 584.38 154.14 585.21 152.86C586.05 151.58 587.2 150.57 588.69 149.84C590.17 149.12 591.9 148.75 593.87 148.75C595.81 148.75 597.53 149.11 599.01 149.82C600.5 150.54 601.65 151.55 602.48 152.84C603.32 154.13 603.73 155.67 603.73 157.46L599.97 157.46C599.97 156.57 599.76 155.72 599.34 154.93C598.92 154.14 598.26 153.48 597.36 152.97C596.47 152.46 595.3 152.2 593.87 152.2C592.49 152.2 591.34 152.45 590.43 152.93C589.53 153.42 588.85 154.05 588.4 154.83C587.95 155.61 587.73 156.45 587.73 157.35C587.73 158.37 588.12 159.28 588.92 160.07C589.71 160.87 590.89 161.33 592.45 161.45L595.56 161.72C597.48 161.88 599.13 162.28 600.53 162.93C601.92 163.58 603 164.45 603.75 165.54C604.51 166.63 604.88 167.93 604.88 169.44C604.88 171.15 604.42 172.67 603.5 174C602.58 175.33 601.29 176.37 599.63 177.11C597.96 177.85 596.03 178.23 593.83 178.23Z"/><path d="M243.96 81.33C237.7 81.33 234.2 78.07 233.36 73C233 70.87 232.91 69.71 232.91 65.56C232.91 62.88 233.13 60.63 233.48 58.47C234.25 53.7 237.78 50.34 243.96 50.31C250.64 50.34 254.47 54.32 254.48 59.62L254.48 71.8C254.48 78.6 249.55 81.33 243.96 81.33ZM275.81 33.29L262.49 33.29C262.15 33.29 261.84 33.47 261.66 33.75L255.04 44.33C254.82 44.69 254.28 44.66 254.1 44.27C250.12 35.93 244.22 32.59 235.1 32.59C220.25 32.59 211.57 44.41 211.57 61.45L211.57 69.54C211.57 87.61 220.25 98.89 235.1 98.89C245.59 98.89 250.4 93.79 254.07 87.12C254.27 86.76 254.78 86.75 255 87.1L261.66 97.75C261.84 98.04 262.15 98.21 262.49 98.21L275.81 98.21C276.11 98.21 276.35 97.97 276.35 97.67L276.35 33.83C276.35 33.54 276.11 33.29 275.81 33.29ZM132.21 70.17L66.66 70.17C64.5 70.17 62.79 68.21 63.23 65.96C63.54 64.32 65.01 63.16 66.67 63.16L101.75 63.16C114.91 63.16 126.19 55.11 130.93 43.67C132.89 38.94 131.86 33.5 128.34 29.78L118.31 19.17C116.97 17.75 115.58 16.37 114.16 15.02L107.08 8.32C101.43 2.98 93.95 0 86.18 0L36.21 0C35.59 0 35.09 0.5 35.09 1.12L35.09 26.94C35.09 27.57 35.59 28.07 36.21 28.07L101.71 28.07C103.57 28.07 105.14 29.5 105.25 31.36C105.38 33.4 103.76 35.09 101.75 35.09L66.67 35.09C49.23 35.09 35.09 49.23 35.09 66.67L35.09 97.12C35.09 97.74 35.59 98.24 36.21 98.24L132.21 98.24C132.83 98.24 133.33 97.74 133.33 97.12L133.33 71.3C133.33 70.68 132.83 70.17 132.21 70.17ZM132.21 105.26L29.19 105.26C28.57 105.26 28.07 104.76 28.07 104.14L28.07 1.13C28.07 0.5 27.57 0 26.94 0L1.12 0C0.5 0 0 0.5 0 1.13L0 86.18C0 93.96 2.98 101.44 8.32 107.09L15.03 114.18C16.37 115.59 17.74 116.97 19.16 118.3L26.24 125.01C31.89 130.35 39.37 133.33 47.15 133.33L132.21 133.33C132.83 133.33 133.33 132.83 133.33 132.21L133.33 106.39C133.33 105.77 132.83 105.26 132.21 105.26ZM207.95 81.79L202.58 81.79C200.86 81.79 199.48 80.41 199.48 78.7L199.48 7.2C199.48 6.91 199.24 6.66 198.94 6.66L178.18 6.66C177.88 6.66 177.64 6.91 177.64 7.2L177.64 74.2L177.64 86.67C177.64 91.21 180.19 95.47 184.36 97.26C185.77 97.88 187.33 98.21 188.95 98.21L207.95 98.21C208.25 98.21 208.49 97.97 208.49 97.67L208.49 82.33C208.49 82.04 208.25 81.79 207.95 81.79ZM487.41 72.4C487.41 77.36 483.5 81.33 476.91 81.33C470.65 81.33 467.15 78.07 466.31 73C465.95 70.87 465.87 69.71 465.87 65.56C465.87 62.88 466.09 60.63 466.43 58.47C467.2 53.7 470.73 50.34 476.91 50.31C483.59 50.34 487.4 54.32 487.41 59.62ZM508.76 33.29L495.44 33.29C495.1 33.29 494.78 33.47 494.61 33.75L487.99 44.34C487.76 44.69 487.23 44.66 487.05 44.28C483.08 35.93 477.17 32.59 468.05 32.59C453.2 32.59 444.52 44.41 444.52 61.45L444.52 69.54C444.52 87.61 453.2 98.89 468.05 98.89C478.02 98.89 482.93 94.29 486.56 88.12C486.84 87.64 487.56 87.84 487.56 88.39L487.56 92.49C487.56 99.93 486.02 105.54 476.06 105.54L455.8 105.54C455.45 105.54 455.19 105.87 455.28 106.21L459.23 121.56C459.29 121.8 459.5 121.97 459.75 121.97L480.37 121.97C497.02 121.97 509.3 118.11 509.3 98.21L509.3 33.83C509.3 33.54 509.06 33.29 508.76 33.29ZM633.92 32.59C623.15 32.59 617.13 37.22 612.77 43.38C612.54 43.69 612.08 43.68 611.87 43.35L605.75 33.55C605.65 33.39 605.47 33.29 605.29 33.29L592.24 33.29C591.94 33.29 591.7 33.54 591.7 33.83L591.7 97.67C591.7 97.97 591.94 98.21 592.24 98.21L613 98.21C613.3 98.21 613.54 97.97 613.54 97.67L613.54 60.92C613.54 55.02 618.22 49.97 624.13 49.95C630.74 49.94 634.64 54.81 634.64 61.55L634.64 97.67C634.64 97.97 634.88 98.21 635.18 98.21L655.94 98.21C656.24 98.21 656.48 97.97 656.48 97.67L656.48 54.89C656.48 42.13 647.21 32.59 633.92 32.59ZM582.07 33.29L561.31 33.29C561.01 33.29 560.76 33.54 560.76 33.83L560.76 70.84C560.76 76.7 556.05 81.54 550.18 81.55C543.57 81.57 539.67 76.69 539.67 69.95L539.67 33.83C539.67 33.54 539.42 33.29 539.13 33.29L518.37 33.29C518.07 33.29 517.83 33.54 517.83 33.83L517.83 76.61C517.83 89.37 527.09 98.91 540.39 98.91C551.15 98.91 557.18 94.28 561.54 88.13C561.77 87.81 562.24 87.82 562.44 88.15L568.43 97.75C568.61 98.04 568.92 98.21 569.26 98.21L582.07 98.21C582.36 98.21 582.61 97.97 582.61 97.67L582.61 33.83C582.61 33.54 582.36 33.29 582.07 33.29ZM415.59 60.55L395.5 60.55C395.2 60.55 394.96 60.31 394.96 60.01L394.95 57.96C394.96 52.66 398.83 48.68 405.51 48.66C411.69 48.68 415.45 52.1 415.98 56.81C415.98 56.81 416.06 58.11 416.13 59.99C416.14 60.29 415.9 60.55 415.59 60.55ZM405.57 32.11C387.89 32.11 373.11 42.18 373.11 61.11L373.11 69.98C373.11 88.92 387.48 98.89 405.57 98.89C422.07 98.89 434.92 91.75 437.43 78.47C437.49 78.14 437.23 77.83 436.89 77.83L415.39 77.83C415.2 77.83 415.03 77.93 414.93 78.1C413.29 80.95 410.03 82.66 405.51 82.68C399.24 82.65 395.46 79.15 395 74.34C395 74.27 394.99 73.3 394.98 71.86C394.98 71.56 395.23 71.32 395.52 71.32L437.35 71.32C437.65 71.32 437.89 71.08 437.89 70.78L437.89 61.11C437.89 42.18 423.26 32.11 405.57 32.11ZM339.81 58.92C331.63 57.54 328.99 56.34 329.07 52.7L329.08 52.54C329.14 49.41 331.72 46.15 337.47 46.26C342.8 46.4 345.36 49.23 345.42 52.51L345.44 54.79C345.44 55.09 345.68 55.33 345.98 55.33L365.28 55.33C365.57 55.33 365.81 55.1 365.82 54.8L365.84 53.87C366.14 40.65 354.35 31.68 337.87 31.32C321.62 30.96 308.74 39.37 308.46 52.04L308.44 52.92C308.14 66.12 320.18 70.03 335.34 72.86L335.33 72.88C342.57 74.27 347.05 74.5 346.95 78.74C346.95 78.96 346.94 79.05 346.94 79.08C346.84 83.7 342.44 85.15 336.69 85.02C331.62 84.91 327.35 82.62 326.95 78.03L326.85 76.68C326.83 76.4 326.6 76.18 326.31 76.18L306.84 76.18C306.54 76.18 306.3 76.42 306.3 76.72C306.28 91.19 318.54 99.3 335.89 99.68C351.96 100.04 367.29 95.04 367.63 79.48L367.67 77.77C367.97 64.56 355.25 61.54 339.81 58.92ZM706.03 72.46C706.03 77.29 702.04 81.33 695.53 81.33C689.27 81.33 685.77 78.07 684.93 73C684.58 70.87 684.49 69.71 684.49 65.56C684.49 62.88 684.7 60.63 685.05 58.47C685.82 53.7 689.35 50.34 695.53 50.31C702.19 50.34 706 54.29 706.03 59.57ZM727.38 6.66L706.62 6.66C706.32 6.66 706.08 6.91 706.08 7.2L706.08 42.82C706.08 43.39 705.33 43.57 705.06 43.07C701.1 35.61 695.33 32.59 686.67 32.59C671.82 32.59 663.14 44.41 663.14 61.45L663.14 69.54C663.14 87.61 671.82 98.89 686.67 98.89C697.16 98.89 701.97 93.79 705.64 87.12C705.84 86.76 706.36 86.75 706.57 87.1L713.23 97.75C713.41 98.04 713.72 98.21 714.06 98.21L727.38 98.21C727.68 98.21 727.92 97.97 727.92 97.67L727.92 7.2C727.92 6.91 727.68 6.66 727.38 6.66ZM766.97 81.33C760.71 81.33 757.21 78.07 756.37 73C756.02 70.87 755.93 69.71 755.93 65.56C755.93 62.88 756.15 60.63 756.5 58.47C757.26 53.7 760.79 50.34 766.97 50.31C773.65 50.34 777.49 54.32 777.49 59.62L777.49 71.8C777.49 78.6 772.56 81.33 766.97 81.33ZM798.83 33.29L785.5 33.29C785.16 33.29 784.85 33.47 784.67 33.75L778.05 44.33C777.83 44.69 777.29 44.66 777.11 44.27C773.14 35.93 767.23 32.59 758.11 32.59C743.26 32.59 734.58 44.41 734.58 61.45L734.58 69.54C734.58 87.61 743.26 98.89 758.11 98.89C768.61 98.89 773.41 93.79 777.09 87.12C777.28 86.76 777.8 86.75 778.02 87.1L784.67 97.75C784.85 98.04 785.16 98.21 785.5 98.21L798.83 98.21C799.12 98.21 799.37 97.97 799.37 97.67L799.37 33.83C799.37 33.54 799.12 33.29 798.83 33.29Z"/></g></svg>`;
+
+    let deckState = {
+      coverEnabled: true,
+      coverTitle: 'Informe Actuarial y Financiero Ejecutivo',
+      coverSubtitle: 'La Segunda Seguros de Retiro S.A. • Octubre 2026',
+      groupConsecutiveKpis: true,
+      items: []
+    };
+
+    let deckPreviewState = {
+      isOpen: false,
+      currentIndex: 0,
+      slides: []
+    };
+
+    let deckDragSrcIdx = null;
+    let deckToastTimer = null;
+    let deckSaveTimer = null;
+
+    const CHART_GLOBAL_MAP = {
+      'chart-ct-main': () => window.chartCtMain,
+      'chart-flujos-main': () => window.chartFlujosMain,
+      'chart-asegurados-main': () => window.chartAseguradosMain,
+      'pie-primas-prod': () => window.piePrimasProd,
+      'pie-rentas-prod': () => window.pieRentasProd,
+      'pie-ct-etapa': () => window.pieCtEtapa,
+      'pie-ct-moneda': () => window.pieCtMoneda,
+      'chart-rentas': () => window.chartRentas,
+      'chart-rescates': () => window.chartRescates,
+      'chart-ct-act': () => window.chartCtAct,
+      'chart-ct-pas': () => window.chartCtPas,
+      'chart-flujo-neto-tab2': () => window.chartFlujoNetoTab2,
+      'chart-ratio-rescates': () => window.chartRatioRescates,
+      'chart-macro-benchmarks': () => window.chartMacroBenchmarks,
+      'chart-macro-accum': () => window.chartMacroAccum
+    };
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function makeDeckUid() {
+      return 'dk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function loadDeckFromStorage() {
+      try {
+        const raw = localStorage.getItem(DECK_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (typeof parsed.coverEnabled === 'boolean') deckState.coverEnabled = parsed.coverEnabled;
+          if (typeof parsed.coverTitle === 'string') deckState.coverTitle = parsed.coverTitle;
+          if (typeof parsed.coverSubtitle === 'string') deckState.coverSubtitle = parsed.coverSubtitle;
+          if (typeof parsed.groupConsecutiveKpis === 'boolean') deckState.groupConsecutiveKpis = parsed.groupConsecutiveKpis;
+          if (Array.isArray(parsed.items)) deckState.items = parsed.items;
+        }
+      } catch (e) {
+        console.warn('[DeckBuilder] No se pudo restaurar borrador desde localStorage:', e);
+      }
+    }
+
+    function saveDeckToStorage(immediate = true) {
+      const persist = () => {
+        try {
+          localStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(deckState));
+        } catch (e) {
+          console.warn('[DeckBuilder] Advertencia al guardar en localStorage (cuota o permisos):', e);
+          showDeckToast('Aviso: límite de almacenamiento local alcanzado (se mantiene en sesión)');
+        }
+      };
+      if (immediate) {
+        if (deckSaveTimer) clearTimeout(deckSaveTimer);
+        persist();
+      } else {
+        if (deckSaveTimer) clearTimeout(deckSaveTimer);
+        deckSaveTimer = setTimeout(persist, 180);
+      }
+    }
+
+    function showDeckToast(message) {
+      const toast = document.getElementById('deck-toast');
+      const txt = document.getElementById('deck-toast-text');
+      if (!toast || !txt) return;
+      txt.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      if (deckToastTimer) clearTimeout(deckToastTimer);
+      deckToastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2100);
+    }
+
+    function flashCaptureButton(btnEl) {
+      if (!btnEl) return;
+      const origHtml = btnEl.dataset.origHtml || btnEl.innerHTML;
+      btnEl.dataset.origHtml = origHtml;
+      btnEl.classList.add('captured');
+      if (btnEl.classList.contains('deck-add-btn')) {
+        btnEl.innerHTML = '✓';
+      }
+      setTimeout(() => {
+        btnEl.classList.remove('captured');
+        if (btnEl.dataset.origHtml) btnEl.innerHTML = btnEl.dataset.origHtml;
+      }, 850);
+    }
+
+    function updateDeckBadgeCount() {
+      const badge = document.getElementById('deck-count-badge');
+      if (badge) badge.textContent = String(deckState.items.length);
+      const btn = document.getElementById('btn-open-deck');
+      if (btn) {
+        btn.classList.add('scale-105');
+        setTimeout(() => btn.classList.remove('scale-105'), 180);
+      }
+    }
+
+    // --------------------------------------------------------
+    // 14.1. EXTRACCIÓN Y CONGELAMIENTO DE INSTANTÁNEAS (SNAPSHOTS)
+    // --------------------------------------------------------
+    function detectSemanticTone(el) {
+      if (!el) return 'slate';
+      const cls = (el.className || '') + ' ' + (el.getAttribute('style') || '');
+      if (/047857|3AC792|emerald|green/i.test(cls)) return 'green';
+      if (/DC2626|E20039|FF4C60|FF593E|brand-red|brand-coral|red-/i.test(cls)) return 'red';
+      if (/1D4ED8|4183CA|brand-blue|blue-/i.test(cls)) return 'blue';
+      if (/B45309|F8CC59|brand-gold|amber-/i.test(cls)) return 'amber';
+      if (/purple|7E22CE|9333EA/i.test(cls)) return 'purple';
+      if (/slate-400|slate-500/i.test(cls)) return 'muted';
+      return 'slate';
+    }
+
+    function getOfflineVectorKpiSvg(iconName) {
+      const base = 'width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+      switch (iconName) {
+        case 'fa-vault':
+          return `<svg ${base}><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V7m0 10v-1.5M8.5 12H7m10 0h-1.5"/></svg>`;
+        case 'fa-piggy-bank':
+          return `<svg ${base}><path d="M19 11c0-3.3-3.1-6-7-6-3.4 0-6.2 2.1-6.8 4.9L3 11v3l2.1.7c.5 1.3 1.5 2.4 2.9 3.1V20h3v-1.5c.3 0 .7.1 1 .1s.7 0 1-.1V20h3v-2.4c1.8-1.1 3-2.9 3-5v-1.6z"/><circle cx="15.5" cy="9.5" r="1"/></svg>`;
+        case 'fa-hand-holding-usd':
+        case 'fa-coins':
+        case 'fa-dollar-sign':
+          return `<svg ${base}><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-2.5-2h-1a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-1a2.5 2.5 0 0 1-2.5-2M12 6v12"/></svg>`;
+        case 'fa-arrow-trend-up':
+        case 'fa-chart-line':
+          return `<svg ${base}><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`;
+        case 'fa-wallet':
+          return `<svg ${base}><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2"/><circle cx="17" cy="13.5" r="1"/></svg>`;
+        case 'fa-percent':
+          return `<svg ${base}><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`;
+        case 'fa-random':
+          return `<svg ${base}><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>`;
+        case 'fa-scale-balanced':
+          return `<svg ${base}><line x1="12" y1="3" x2="12" y2="21"/><path d="M5 7h14"/><path d="M5 7l-3 6h6l-3-6z"/><path d="M19 7l-3 6h6l-3-6z"/><line x1="8" y1="21" x2="16" y2="21"/></svg>`;
+        case 'fa-users':
+          return `<svg ${base}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+        case 'fa-user-shield':
+        case 'fa-user-check':
+          return `<svg ${base}><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>`;
+        default:
+          return `<svg ${base}><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>`;
+      }
+    }
+
+    function sanitizeFooterBadgesHtml(footerEl) {
+      if (!footerEl) return '';
+      const clone = footerEl.cloneNode(true);
+      clone.querySelectorAll('button, input, select, textarea, .deck-add-btn, .deck-panel-btn').forEach(n => n.remove());
+
+      // Convertir íconos de flecha FontAwesome a glifos vectoriales Unicode 100% offline
+      clone.querySelectorAll('i').forEach(iconNode => {
+        const ic = iconNode.className || '';
+        const span = document.createElement('span');
+        span.style.fontSize = '0.8em';
+        if (/arrow-up/.test(ic)) span.textContent = '▲ ';
+        else if (/arrow-down/.test(ic)) span.textContent = '▼ ';
+        iconNode.replaceWith(span);
+      });
+
+      // Normalizar clases de color dependientes de dark mode a clases fijas de diapositiva
+      const allNodes = [clone, ...Array.from(clone.querySelectorAll('*'))];
+      allNodes.forEach(node => {
+        if (!node.getAttribute) return;
+        const origCls = node.getAttribute('class') || '';
+        if (!origCls) return;
+        const tone = detectSemanticTone(node);
+        const keepMono = /font-mono/.test(origCls);
+        const keepBold = /font-bold|font-semibold/.test(origCls);
+        const keepFlex = /inline-flex/.test(origCls);
+
+        const cleanClasses = [];
+        if (tone === 'green') cleanClasses.push('pos', 'deck-tone-green');
+        else if (tone === 'red') cleanClasses.push('neg', 'deck-tone-red');
+        else if (tone === 'blue') cleanClasses.push('deck-tone-blue');
+        else if (tone === 'amber') cleanClasses.push('deck-tone-amber');
+        else if (tone === 'purple') cleanClasses.push('deck-tone-purple');
+        else if (tone === 'muted') cleanClasses.push('neu', 'deck-tone-muted');
+        else if (/slate-700|slate-800|slate-900/.test(origCls)) cleanClasses.push('deck-tone-slate');
+
+        if (keepMono) cleanClasses.push('font-mono');
+        if (keepBold) cleanClasses.push('deck-fw-bold');
+        if (keepFlex) cleanClasses.push('inline-flex', 'items-center', 'gap-1');
+        if (/opacity-80/.test(origCls)) cleanClasses.push('opacity-80');
+
+        if (node === clone) {
+          node.removeAttribute('class');
+        } else {
+          node.setAttribute('class', cleanClasses.join(' '));
+        }
+      });
+
+      return clone.innerHTML.trim();
+    }
+
+    function extractKpiCardSnapshot(cardEl) {
+      if (!cardEl) return null;
+      const labelEl = cardEl.querySelector('[data-kpi-label]') || cardEl.querySelector('span, div');
+      const valueEl = cardEl.querySelector('[data-kpi-value]') || cardEl.querySelector('.font-mono.font-bold');
+      const footerEl = cardEl.querySelector('[data-kpi-footer]');
+
+      let label = '';
+      if (labelEl) {
+        const c = labelEl.cloneNode(true);
+        c.querySelectorAll('button, .deck-add-btn').forEach(b => b.remove());
+        label = (c.textContent || '').trim();
+      }
+      const value = valueEl ? (valueEl.textContent || '').trim() : '';
+      const accent = cardEl.dataset.kpiAccent || '#E20039';
+      const tone = cardEl.dataset.kpiTone || detectSemanticTone(valueEl);
+      const icon = cardEl.dataset.kpiIcon || 'fa-chart-simple';
+      const footerHtml = sanitizeFooterBadgesHtml(footerEl);
+
+      return {
+        label: label || 'Indicador KPI',
+        value: value || '0',
+        accent,
+        tone,
+        icon,
+        footerHtml
+      };
+    }
+
+    function captureSingleKpi(btnEl, sectionTitle = 'Indicadores Clave') {
+      const cardEl = btnEl ? btnEl.closest('[data-kpi-card]') || btnEl.closest('.glass-card') : null;
+      const snap = extractKpiCardSnapshot(cardEl);
+      if (!snap) return;
+
+      deckState.items.push({
+        uid: makeDeckUid(),
+        type: 'kpi',
+        title: snap.label,
+        titleEdited: false,
+        sectionTitle: sectionTitle,
+        note: '',
+        breakBefore: false,
+        sourceFooter: DEFAULT_SOURCE_FOOTER,
+        cards: [snap]
+      });
+
+      flashCaptureButton(btnEl);
+      saveDeckToStorage(true);
+      updateDeckBadgeCount();
+      renderDeckDrawer();
+      showDeckToast(`KPI "${snap.label}" agregado a la presentación (${deckState.items.length})`);
+    }
+
+    function captureKpiPanel(btnEl, gridId, panelTitle = 'Panel de Indicadores Clave') {
+      const gridEl = document.getElementById(gridId);
+      if (!gridEl) return;
+      const cardEls = Array.from(gridEl.querySelectorAll('[data-kpi-card]'));
+      const targets = cardEls.length > 0 ? cardEls : Array.from(gridEl.children);
+      const cards = targets
+        .filter(el => getComputedStyle(el).display !== 'none')
+        .map(el => extractKpiCardSnapshot(el))
+        .filter(Boolean);
+
+      if (cards.length === 0) return;
+
+      const isMacro = gridId === 'macro-accum-kpis';
+      deckState.items.push({
+        uid: makeDeckUid(),
+        type: 'kpi-panel',
+        title: panelTitle,
+        titleEdited: false,
+        sectionTitle: panelTitle,
+        note: '',
+        sourceFooter: isMacro
+          ? BENCHMARK_SOURCE_FOOTER
+          : DEFAULT_SOURCE_FOOTER,
+        cards
+      });
+
+      flashCaptureButton(btnEl);
+      saveDeckToStorage(true);
+      updateDeckBadgeCount();
+      renderDeckDrawer();
+      const slideCount = Math.ceil(cards.length / 4);
+      const splitMsg = slideCount > 1 ? ` (${cards.length} KPIs → ${slideCount} slides)` : ` (${cards.length} KPIs)`;
+      showDeckToast(`Panel KPI agregado${splitMsg}`);
+    }
+
+    // Clona opciones de Chart.js preservando callbacks de formato de ejes
+    function cloneChartOptionsPreservingCallbacks(val) {
+      if (val === null || val === undefined) return val;
+      if (typeof val === 'function') return val;
+      if (Array.isArray(val)) return val.map(cloneChartOptionsPreservingCallbacks);
+      if (typeof val === 'object') {
+        const out = {};
+        Object.keys(val).forEach(k => {
+          out[k] = cloneChartOptionsPreservingCallbacks(val[k]);
+        });
+        return out;
+      }
+      return val;
+    }
+
+    function renderLiveChartOffscreen2x(liveChart, logicalW = 1080, logicalH = 480) {
+      if (!liveChart || typeof Chart === 'undefined') return null;
+
+      const holder = document.createElement('div');
+      holder.style.cssText = `position:fixed;left:-20000px;top:0;width:${logicalW}px;height:${logicalH}px;pointer-events:none;z-index:-1;background:#FFFFFF;`;
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = logicalW;
+      offCanvas.height = logicalH;
+      offCanvas.style.width = logicalW + 'px';
+      offCanvas.style.height = logicalH + 'px';
+      holder.appendChild(offCanvas);
+      document.body.appendChild(holder);
+
+      let tempChart = null;
+      try {
+        const chartType = liveChart.config.type || 'bar';
+        const isPie = (chartType === 'doughnut' || chartType === 'pie');
+
+        const clonedLabels = Array.isArray(liveChart.data.labels) ? [...liveChart.data.labels] : [];
+        const clonedDatasets = (liveChart.data.datasets || []).map((ds, idx) => {
+          const copy = {
+            ...ds,
+            data: Array.isArray(ds.data) ? [...ds.data] : []
+          };
+          if (Array.isArray(ds.backgroundColor)) copy.backgroundColor = [...ds.backgroundColor];
+          if (Array.isArray(ds.borderColor)) copy.borderColor = [...ds.borderColor];
+          if (Array.isArray(ds.borderDash)) copy.borderDash = [...ds.borderDash];
+          if (isPie) {
+            copy.borderColor = '#FFFFFF';
+            copy.borderWidth = 3;
+          }
+          if (typeof liveChart.isDatasetVisible === 'function') {
+            copy.hidden = !liveChart.isDatasetVisible(idx);
+          }
+          return copy;
+        });
+
+        const baseOpts = cloneChartOptionsPreservingCallbacks(liveChart.config.options || {});
+        const opts = {
+          ...baseOpts,
+          responsive: false,
+          maintainAspectRatio: false,
+          animation: false,
+          devicePixelRatio: 2,
+          layout: {
+            padding: { top: 12, right: 22, bottom: 10, left: 12 }
+          },
+          plugins: {
+            ...(baseOpts.plugins || {}),
+            legend: {
+              ...((baseOpts.plugins && baseOpts.plugins.legend) || {}),
+              labels: {
+                ...((baseOpts.plugins && baseOpts.plugins.legend && baseOpts.plugins.legend.labels) || {}),
+                color: '#1E293B',
+                padding: 16,
+                font: {
+                  family: 'Sora',
+                  size: isPie ? 13 : 12.5,
+                  weight: '600'
+                }
+              }
+            }
+          }
+        };
+
+        if (!isPie && opts.scales) {
+          if (opts.scales.x) {
+            opts.scales.x = {
+              ...opts.scales.x,
+              grid: {
+                ...(opts.scales.x.grid || {}),
+                color: (opts.scales.x.grid && opts.scales.x.grid.display === false) ? 'transparent' : 'rgba(15, 23, 42, 0.07)'
+              },
+              ticks: {
+                ...(opts.scales.x.ticks || {}),
+                color: '#334155',
+                font: { family: 'Sora', size: 11.5, weight: '500' }
+              }
+            };
+          }
+          if (opts.scales.y) {
+            opts.scales.y = {
+              ...opts.scales.y,
+              grid: {
+                ...(opts.scales.y.grid || {}),
+                color: 'rgba(15, 23, 42, 0.08)'
+              },
+              ticks: {
+                ...(opts.scales.y.ticks || {}),
+                color: '#334155',
+                font: { family: 'JetBrains Mono', size: 11.5, weight: '500' }
+              }
+            };
+          }
+        }
+
+        const whiteBgPlugin = {
+          id: 'deckWhiteBg',
+          beforeDraw(chartInstance) {
+            const c = chartInstance.ctx;
+            c.save();
+            c.globalCompositeOperation = 'destination-over';
+            c.fillStyle = '#FFFFFF';
+            c.fillRect(0, 0, chartInstance.width, chartInstance.height);
+            c.restore();
+          }
+        };
+
+        tempChart = new Chart(offCanvas.getContext('2d'), {
+          type: chartType,
+          data: { labels: clonedLabels, datasets: clonedDatasets },
+          options: opts,
+          plugins: [whiteBgPlugin]
+        });
+
+        return offCanvas.toDataURL('image/png', 1.0);
+      } catch (err) {
+        console.warn('[DeckBuilder] Fallback a escalado directo 2x de canvas:', err);
+        return null;
+      } finally {
+        try { if (tempChart) tempChart.destroy(); } catch (e) {}
+        if (holder.parentNode) holder.parentNode.removeChild(holder);
+      }
+    }
+
+    function fallbackScaleCanvas2x(sourceCanvas) {
+      const w = Math.max(1, (sourceCanvas.width || sourceCanvas.clientWidth || 600)) * 2;
+      const h = Math.max(1, (sourceCanvas.height || sourceCanvas.clientHeight || 300)) * 2;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(sourceCanvas, 0, 0, w, h);
+      return c.toDataURL('image/png', 1.0);
+    }
+
+    function extractVisibleChartNotes(canvasEl, canvasId) {
+      const notes = [];
+      const cardEl = canvasEl ? canvasEl.closest('.glass-card') : null;
+      if (cardEl) {
+        const noteNodes = cardEl.querySelectorAll('.chart-note, [data-chart-note], .outlier-note, figcaption');
+        noteNodes.forEach(n => {
+          if (n.offsetParent !== null && getComputedStyle(n).display !== 'none') {
+            const t = (n.textContent || '').trim();
+            if (t) notes.push(t);
+          }
+        });
+      }
+      if (canvasId === 'chart-macro-accum') {
+        const macroKpis = document.getElementById('macro-accum-kpis');
+        if (macroKpis && macroKpis.offsetParent !== null) {
+          const cards = Array.from(macroKpis.querySelectorAll('[data-kpi-card]'));
+          const parts = cards.map(c => {
+            const l = (c.querySelector('[data-kpi-label]')?.textContent || '').trim();
+            const v = (c.querySelector('[data-kpi-value]')?.textContent || '').trim();
+            return (l && v) ? `${l}: ${v}` : '';
+          }).filter(Boolean);
+          if (parts.length > 0) notes.push(parts.join('  •  '));
+        }
+      }
+      return notes.join(' • ');
+    }
+
+    function captureChartById(btnEl, canvasId, customTitle = null) {
+      const canvasEl = document.getElementById(canvasId);
+      if (!canvasEl) return;
+
+      let liveChart = (typeof Chart !== 'undefined' && Chart.getChart) ? Chart.getChart(canvasEl) : null;
+      if (!liveChart && CHART_GLOBAL_MAP[canvasId]) {
+        liveChart = CHART_GLOBAL_MAP[canvasId]();
+      }
+
+      let slideTitle = customTitle;
+      if (!slideTitle) {
+        if (canvasId === 'chart-ct-main') {
+          slideTitle = (document.getElementById('title-ct-main-text')?.textContent || '').trim();
+        }
+        if (!slideTitle) {
+          const card = canvasEl.closest('.glass-card');
+          const headerSpan = card ? card.querySelector('span, h3, .font-bold') : null;
+          if (headerSpan) {
+            const c = headerSpan.cloneNode(true);
+            c.querySelectorAll('button, .deck-add-btn').forEach(b => b.remove());
+            slideTitle = (c.textContent || '').trim();
+          }
+        }
+      }
+      slideTitle = slideTitle || 'Gráfico Ejecutivo';
+
+      const isPie = liveChart && (liveChart.config.type === 'doughnut' || liveChart.config.type === 'pie');
+      const logicalW = isPie ? 960 : 1080;
+      const logicalH = 480;
+
+      let imageDataUrl = renderLiveChartOffscreen2x(liveChart, logicalW, logicalH);
+      if (!imageDataUrl) {
+        imageDataUrl = fallbackScaleCanvas2x(canvasEl);
+      }
+
+      const chartNotes = extractVisibleChartNotes(canvasEl, canvasId);
+      const isMacro = canvasId.indexOf('macro') !== -1;
+
+      deckState.items.push({
+        uid: makeDeckUid(),
+        type: 'chart',
+        title: slideTitle,
+        titleEdited: false,
+        note: '',
+        chartNotes: chartNotes,
+        sourceFooter: isMacro
+          ? BENCHMARK_SOURCE_FOOTER
+          : DEFAULT_SOURCE_FOOTER,
+        imageDataUrl
+      });
+
+      flashCaptureButton(btnEl);
+      saveDeckToStorage(true);
+      updateDeckBadgeCount();
+      renderDeckDrawer();
+      showDeckToast(`Gráfico agregado en alta definición 2× (${deckState.items.length})`);
+    }
+
+    function captureMacroCombinedChart(btnEl) {
+      const cMonthly = document.getElementById('chart-macro-benchmarks');
+      const cAccum = document.getElementById('chart-macro-accum');
+      if (!cMonthly || !cAccum) return;
+
+      const chM = (typeof Chart !== 'undefined' && Chart.getChart && Chart.getChart(cMonthly)) || window.chartMacroBenchmarks;
+      const chA = (typeof Chart !== 'undefined' && Chart.getChart && Chart.getChart(cAccum)) || window.chartMacroAccum;
+
+      const urlM = renderLiveChartOffscreen2x(chM, 720, 480) || fallbackScaleCanvas2x(cMonthly);
+      const urlA = renderLiveChartOffscreen2x(chA, 360, 480) || fallbackScaleCanvas2x(cAccum);
+
+      const loadImg = (src) => new Promise((resolve) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => resolve(null);
+        im.src = src;
+      });
+
+      Promise.all([loadImg(urlM), loadImg(urlA)]).then(([imgM, imgA]) => {
+        const comp = document.createElement('canvas');
+        comp.width = 2200; // 2x de 1100
+        comp.height = 960; // 2x de 480
+        const ctx = comp.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, comp.width, comp.height);
+
+        if (imgM) ctx.drawImage(imgM, 0, 0, 1440, 960);
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(1460, 40);
+        ctx.lineTo(1460, 920);
+        ctx.stroke();
+        if (imgA) ctx.drawImage(imgA, 1480, 0, 720, 960);
+
+        const chartNotes = extractVisibleChartNotes(cAccum, 'chart-macro-accum');
+
+        deckState.items.push({
+          uid: makeDeckUid(),
+          type: 'chart',
+          title: 'Inflación Mensual (IPC) vs. Variación TC BNA (%)',
+          titleEdited: false,
+          note: '',
+          chartNotes: chartNotes,
+          sourceFooter: BENCHMARK_SOURCE_FOOTER,
+          imageDataUrl: comp.toDataURL('image/png', 1.0)
+        });
+
+        flashCaptureButton(btnEl);
+        saveDeckToStorage(true);
+        updateDeckBadgeCount();
+        renderDeckDrawer();
+        showDeckToast(`Comparativo Macro 2× agregado (${deckState.items.length})`);
+      });
+    }
+
+    function isElementVisibleForSnapshot(el) {
+      if (!el || el.hidden) return false;
+      const st = getComputedStyle(el);
+      return st.display !== 'none' && st.visibility !== 'hidden';
+    }
+
+    function cleanCellTextWithoutControls(cellEl) {
+      const clone = cellEl.cloneNode(true);
+      clone.querySelectorAll('button, input, select, textarea, .deck-add-btn, .deck-panel-btn, script, style').forEach(n => n.remove());
+      return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function detectCellAlignment(cellEl, colIdx) {
+      const cls = cellEl.className || '';
+      const styleAlign = (cellEl.style && cellEl.style.textAlign) || '';
+      if (/text-right/.test(cls) || styleAlign === 'right') return 'right';
+      if (/text-center/.test(cls) || styleAlign === 'center') return 'center';
+      if (/text-left/.test(cls) || styleAlign === 'left') return 'left';
+      return colIdx === 0 ? 'left' : 'right';
+    }
+
+    function captureTableById(btnEl, tbodyOrTableId, customTitle = null) {
+      const refEl = document.getElementById(tbodyOrTableId);
+      if (!refEl) return;
+      const tableEl = refEl.tagName === 'TABLE' ? refEl : refEl.closest('table');
+      if (!tableEl) return;
+
+      const cardEl = tableEl.closest('.glass-card');
+      let slideTitle = customTitle;
+      if (!slideTitle && cardEl) {
+        const h3 = cardEl.querySelector('h3, h2, .font-bold');
+        if (h3) {
+          const c = h3.cloneNode(true);
+          c.querySelectorAll('button, .deck-add-btn').forEach(b => b.remove());
+          slideTitle = (c.textContent || '').trim();
+        }
+      }
+      slideTitle = slideTitle || 'Tabla de Resultados';
+
+      // 1. Extraer encabezados visibles (thead)
+      const headers = [];
+      const theadRow = tableEl.querySelector('thead tr');
+      if (theadRow) {
+        Array.from(theadRow.children).forEach((th, idx) => {
+          if (!isElementVisibleForSnapshot(th)) return;
+          headers.push({
+            text: cleanCellTextWithoutControls(th),
+            align: detectCellAlignment(th, idx),
+            tone: detectSemanticTone(th)
+          });
+        });
+      }
+
+      // 2. Extraer filas visibles en el orden activo (tbody + tfoot / TOTAL)
+      const rows = [];
+      const bodyRows = Array.from(tableEl.querySelectorAll('tbody tr'));
+      const footRows = Array.from(tableEl.querySelectorAll('tfoot tr'));
+
+      const processRow = (tr, forceTotal = false) => {
+        if (!isElementVisibleForSnapshot(tr)) return;
+        const rawCells = Array.from(tr.children).filter(isElementVisibleForSnapshot);
+        if (rawCells.length === 0) return;
+
+        const firstTxt = cleanCellTextWithoutControls(rawCells[0]);
+        const isTotalRow = forceTotal ||
+          /\btotal\b/i.test(tr.className || '') ||
+          /^total\b/i.test(firstTxt);
+
+        const cells = rawCells.map((td, cIdx) => {
+          const cls = td.className || '';
+          const txt = cleanCellTextWithoutControls(td);
+          return {
+            text: txt,
+            align: detectCellAlignment(td, cIdx),
+            tone: detectSemanticTone(td),
+            bold: isTotalRow || /font-bold|font-semibold/.test(cls),
+            isTextCol: cIdx === 0 && !/^\d{4}-\d{2}$/.test(txt)
+          };
+        });
+
+        rows.push({ isTotal: isTotalRow, cells });
+      };
+
+      bodyRows.forEach(tr => processRow(tr, false));
+      footRows.forEach(tr => processRow(tr, true));
+
+      if (rows.length === 0 && headers.length === 0) return;
+
+      const isBench = tbodyOrTableId === 'tbody-benchmarks';
+      deckState.items.push({
+        uid: makeDeckUid(),
+        type: 'table',
+        title: slideTitle,
+        titleEdited: false,
+        note: '',
+        sourceFooter: isBench
+          ? BENCHMARK_SOURCE_FOOTER
+          : DEFAULT_SOURCE_FOOTER,
+        headers,
+        rows
+      });
+
+      flashCaptureButton(btnEl);
+      saveDeckToStorage(true);
+      updateDeckBadgeCount();
+      renderDeckDrawer();
+      showDeckToast(`Tabla capturada (${rows.length} filas visibles)`);
+    }
+
+    // --------------------------------------------------------
+    // 14.2. MOTOR DE DIAGRAMACIÓN Y PAGINACIÓN AUTOMÁTICA 16:9
+    //       (ESTILO IDÉNTICO A "BALANCES MERCADO ASEGURADOR")
+    // --------------------------------------------------------
+    function mapKpiAccentClass(accent) {
+      const a = String(accent || '').toUpperCase();
+      if (a === '#4183CA') return 'accent-blue';
+      if (a === '#3AC792') return 'accent-green';
+      if (a === '#F8CC59') return 'accent-yellow';
+      if (a === '#FF593E' || a === '#FF4C60') return 'accent-orange';
+      if (a === '#9333EA' || a === '#7E22CE') return 'accent-purple';
+      if (a === '#30302D') return 'accent-ink';
+      return '';
+    }
+
+    function renderKpiCardsHtml(cards) {
+      return (cards || []).map(c => {
+        const accentCls = mapKpiAccentClass(c.accent);
+        const valToneCls = c.tone === 'green' ? 'pos' : c.tone === 'red' ? 'neg' : '';
+        return `
+          <div class="kpi-card ${accentCls}">
+            <div class="kpi-label">${escapeHtml(c.label)}</div>
+            <div class="kpi-value ${valToneCls}">${escapeHtml(c.value)}</div>
+            <div class="kpi-sub">${c.footerHtml ? c.footerHtml : '<span>Indicador puntual congelado</span>'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTableHtmlMarkup(headers, rows) {
+      const theadHtml = headers.length > 0 ? `
+        <thead>
+          <tr>
+            ${headers.map(h => {
+              const clsList = [];
+              if (h.align === 'right') clsList.push('num');
+              if (h.tone === 'green') clsList.push('pos');
+              else if (h.tone === 'red') clsList.push('neg');
+              else if (h.tone && h.tone !== 'slate' && h.tone !== 'muted') clsList.push(`deck-tone-${h.tone}`);
+              const centerStyle = h.align === 'center' ? ' style="text-align:center;"' : '';
+              return `<th${clsList.length ? ` class="${clsList.join(' ')}"` : ''}${centerStyle}>${escapeHtml(h.text)}</th>`;
+            }).join('')}
+          </tr>
+        </thead>
+      ` : '';
+
+      const tbodyHtml = `
+        <tbody>
+          ${rows.map(r => `
+            <tr${r.isTotal ? ' class="row-total"' : ''}>
+              ${r.cells.map(c => {
+                const clsList = [];
+                if (c.align === 'right') clsList.push('num');
+                if (c.bold) clsList.push('deck-fw-bold');
+                if (c.tone === 'green') clsList.push('pos');
+                else if (c.tone === 'red') clsList.push('neg');
+                else if (c.tone && c.tone !== 'slate' && c.tone !== 'muted') clsList.push(`deck-tone-${c.tone}`);
+                const centerStyle = c.align === 'center' ? ' style="text-align:center;"' : '';
+                return `<td${clsList.length ? ` class="${clsList.join(' ')}"` : ''}${centerStyle}>${escapeHtml(c.text)}</td>`;
+              }).join('')}
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+
+      return `<table class="data-table">${theadHtml}${tbodyHtml}</table>`;
+    }
+
+    function measureNoteBoxHeight(noteText) {
+      if (!noteText || !noteText.trim()) return 0;
+      const measureRoot = document.getElementById('deck-measure-root');
+      if (!measureRoot) return 48;
+      measureRoot.innerHTML = `<div class="deck-slide-exec-note"><strong>Nota:</strong> ${escapeHtml(noteText.trim())}</div>`;
+      const h = (measureRoot.firstElementChild?.offsetHeight || 34) + 12;
+      measureRoot.innerHTML = '';
+      return h;
+    }
+
+    function paginateTableRowsDom(item) {
+      const headers = item.headers || [];
+      const allRows = item.rows || [];
+      const denseCols = headers.length >= 9;
+      if (allRows.length === 0) return [[]];
+
+      // Alto útil exacto del cuerpo interior en diapositiva 16:9 (297mm × 166.5mm = 629.3px):
+      // 166.5mm - 14.5mm (header) - 7mm (footer) - 10.5mm (padding 6mm+4.5mm) = 134.5mm (~508.3px) -> margen seguro 492px
+      const FULL_STAGE_HEIGHT = 492;
+      const noteReserve = measureNoteBoxHeight(item.note);
+
+      const measureRoot = document.getElementById('deck-measure-root');
+      if (!measureRoot) {
+        const fallbackPerPage = denseCols ? 15 : 13;
+        const fallbackPages = [];
+        for (let i = 0; i < allRows.length; i += fallbackPerPage) {
+          fallbackPages.push(allRows.slice(i, i + fallbackPerPage));
+        }
+        return fallbackPages;
+      }
+
+      measureRoot.innerHTML = `<div class="deck-table-stage ${denseCols ? 'dense-cols' : ''}" style="height:auto;overflow:visible;">${renderTableHtmlMarkup(headers, allRows)}</div>`;
+      const tbl = measureRoot.querySelector('table');
+      const theadEl = tbl ? tbl.querySelector('thead') : null;
+      const trEls = tbl ? Array.from(tbl.querySelectorAll('tbody tr')) : [];
+
+      const theadH = (theadEl ? theadEl.offsetHeight : 28) + 4;
+      const rowHeights = trEls.map(tr => Math.max(20, tr.offsetHeight || 24));
+      measureRoot.innerHTML = '';
+
+      const pages = [];
+      let idx = 0;
+      while (idx < allRows.length) {
+        let usedH = theadH;
+        const pageSlice = [];
+        while (idx < allRows.length) {
+          const rH = rowHeights[idx] || 24;
+          if (pageSlice.length > 0 && (usedH + rH) > FULL_STAGE_HEIGHT) {
+            break;
+          }
+          pageSlice.push(allRows[idx]);
+          usedH += rH;
+          idx++;
+        }
+        pages.push({ rows: pageSlice, usedH });
+      }
+
+      // Si hay nota ejecutiva en la última página y no entra junto con las filas finales,
+      // desplazar las filas sobrantes a una diapositiva adicional repitiendo thead
+      if (noteReserve > 0 && pages.length > 0) {
+        const maxLastPageH = Math.max(theadH + 30, FULL_STAGE_HEIGHT - noteReserve);
+        const lastPage = pages[pages.length - 1];
+        if (lastPage.usedH > maxLastPageH && lastPage.rows.length > 1) {
+          const keptRows = [];
+          const overflowRows = [];
+          let hAcc = theadH;
+          lastPage.rows.forEach((r) => {
+            const globalRowIdx = allRows.indexOf(r);
+            const rH = (globalRowIdx >= 0 ? rowHeights[globalRowIdx] : 24);
+            if (keptRows.length === 0 || (hAcc + rH <= maxLastPageH && overflowRows.length === 0)) {
+              keptRows.push(r);
+              hAcc += rH;
+            } else {
+              overflowRows.push(r);
+            }
+          });
+          if (overflowRows.length > 0) {
+            lastPage.rows = keptRows;
+            pages.push({ rows: overflowRows, usedH: theadH });
+          }
+        }
+      }
+
+      return pages.map(p => p.rows);
+    }
+
+    function compileDeckSlides() {
+      const slides = [];
+      const itemSlideRanges = {}; // uid -> { startSlide, endSlide, groupedWithHeadUid }
+
+      // 1. Portada institucional (Diapositiva 1)
+      if (deckState.coverEnabled) {
+        slides.push({
+          kind: 'cover',
+          title: (deckState.coverTitle || '').trim() || 'Informe Actuarial y Financiero Ejecutivo',
+          subtitle: (deckState.coverSubtitle || '').trim()
+        });
+      }
+
+      // 2. Elementos interiores
+      const items = deckState.items || [];
+      let i = 0;
+      while (i < items.length) {
+        const item = items[i];
+
+        // Caso A: Tarjetas KPI sueltas (con agrupación automática consecutiva hasta 4 por slide)
+        if (item.type === 'kpi') {
+          const groupItems = [item];
+          if (deckState.groupConsecutiveKpis) {
+            while (
+              i + 1 < items.length &&
+              items[i + 1].type === 'kpi' &&
+              !items[i + 1].breakBefore
+            ) {
+              groupItems.push(items[i + 1]);
+              i++;
+            }
+          }
+
+          // Dividir en bloques de máximo 4 KPIs por diapositiva (ej. 6 -> 4+2; 7 -> 4+3; 8 -> 4+4)
+          const totalChunks = Math.ceil(groupItems.length / 4);
+          for (let cIdx = 0; cIdx < totalChunks; cIdx++) {
+            const chunkItems = groupItems.slice(cIdx * 4, (cIdx + 1) * 4);
+            const headItem = chunkItems[0];
+            const chunkCards = chunkItems.map(it => it.cards[0]).filter(Boolean);
+
+            let resolvedTitle = headItem.title;
+            if (chunkItems.length > 1 && !headItem.titleEdited) {
+              const sameSec = chunkItems.every(it => it.sectionTitle && it.sectionTitle === headItem.sectionTitle);
+              const base = sameSec && headItem.sectionTitle
+                ? `Indicadores Clave — ${headItem.sectionTitle}`
+                : 'Indicadores Clave Seleccionados';
+              resolvedTitle = totalChunks > 1 ? `${base} (${cIdx + 1}/${totalChunks})` : base;
+            } else if (totalChunks > 1 && cIdx > 0 && chunkItems[0] !== groupItems[0] && !headItem.titleEdited) {
+              resolvedTitle = `${groupItems[0].title} (${cIdx + 1}/${totalChunks})`;
+            }
+
+            const combinedNotes = chunkItems
+              .map(it => (it.note || '').trim())
+              .filter(Boolean)
+              .join(' • ');
+
+            const slideNum = slides.length + 1;
+            slides.push({
+              kind: 'kpi',
+              title: resolvedTitle,
+              cards: chunkCards,
+              note: combinedNotes,
+              sourceFooter: headItem.sourceFooter || DEFAULT_SOURCE_FOOTER
+            });
+
+            chunkItems.forEach((cit, idxInChunk) => {
+              itemSlideRanges[cit.uid] = {
+                startSlide: slideNum,
+                endSlide: slideNum,
+                isGroupedFollower: idxInChunk > 0,
+                headIndex: items.indexOf(headItem) + 1
+              };
+            });
+          }
+          i++;
+          continue;
+        }
+
+        // Caso B: Panel KPI (división automática > 4 tarjetas en slides de máx. 4 KPIs: 6 -> 4+2, etc.)
+        if (item.type === 'kpi-panel') {
+          const allCards = item.cards || [];
+          const totalChunks = Math.max(1, Math.ceil(allCards.length / 4));
+          const firstSlideNum = slides.length + 1;
+
+          for (let cIdx = 0; cIdx < totalChunks; cIdx++) {
+            const chunkCards = allCards.slice(cIdx * 4, (cIdx + 1) * 4);
+            const cleanBaseTitle = (item.title || '').trim() || 'Panel de Indicadores Clave';
+            const slideTitle = totalChunks > 1 ? `${cleanBaseTitle} (${cIdx + 1}/${totalChunks})` : cleanBaseTitle;
+            const isLast = (cIdx === totalChunks - 1);
+
+            slides.push({
+              kind: 'kpi',
+              title: slideTitle,
+              cards: chunkCards,
+              note: isLast ? (item.note || '').trim() : '',
+              sourceFooter: item.sourceFooter || DEFAULT_SOURCE_FOOTER
+            });
+          }
+
+          itemSlideRanges[item.uid] = {
+            startSlide: firstSlideNum,
+            endSlide: slides.length,
+            isGroupedFollower: false
+          };
+          i++;
+          continue;
+        }
+
+        // Caso C: Gráfico (2x PNG + notas visibles)
+        if (item.type === 'chart') {
+          const slideNum = slides.length + 1;
+          slides.push({
+            kind: 'chart',
+            title: (item.title || '').trim() || 'Gráfico Ejecutivo',
+            imageDataUrl: item.imageDataUrl,
+            chartNotes: (item.chartNotes || '').trim(),
+            note: (item.note || '').trim(),
+            sourceFooter: item.sourceFooter || DEFAULT_SOURCE_FOOTER
+          });
+          itemSlideRanges[item.uid] = { startSlide: slideNum, endSlide: slideNum };
+          i++;
+          continue;
+        }
+
+        // Caso D: Tabla (paginación automática repitiendo thead sin cortar filas)
+        if (item.type === 'table') {
+          const pageRowChunks = paginateTableRowsDom(item);
+          const totalPages = pageRowChunks.length;
+          const firstSlideNum = slides.length + 1;
+          const cleanBaseTitle = (item.title || '').trim() || 'Tabla Ejecutiva';
+          const denseCols = (item.headers || []).length >= 9;
+
+          pageRowChunks.forEach((rowsChunk, pIdx) => {
+            const isLast = (pIdx === totalPages - 1);
+            const slideTitle = totalPages > 1 ? `${cleanBaseTitle} (${pIdx + 1}/${totalPages})` : cleanBaseTitle;
+            slides.push({
+              kind: 'table',
+              title: slideTitle,
+              headers: item.headers || [],
+              rows: rowsChunk,
+              denseCols,
+              note: isLast ? (item.note || '').trim() : '',
+              sourceFooter: item.sourceFooter || DEFAULT_SOURCE_FOOTER
+            });
+          });
+
+          itemSlideRanges[item.uid] = { startSlide: firstSlideNum, endSlide: slides.length };
+          i++;
+          continue;
+        }
+
+        i++;
+      }
+
+      const total = slides.length;
+      slides.forEach((s, idx) => {
+        s.slideNumber = idx + 1;
+        s.totalSlides = total;
+      });
+
+      return { slides, itemSlideRanges };
+    }
+
+    function renderSingleSlideHtml(slide) {
+      // Portada Institucional — Estilo "Balances Mercado Asegurador"
+      // (SIN tarjeta/etiqueta de cantidad de diapositivas y SIN fecha "Generado: ...")
+      if (slide.kind === 'cover') {
+        return `
+          <section class="deck-slide deck-slide-cover">
+            <div class="deck-cover-main">
+              <div class="deck-cover-logo">${DECK_BRAND_LOGO_SVG}</div>
+              <div class="deck-cover-kicker">Tablero Actuarial y Financiero · Seguros de Retiro</div>
+              <h1 class="deck-cover-title">${escapeHtml(slide.title)}</h1>
+              ${slide.subtitle ? `<p class="deck-cover-subtitle">${escapeHtml(slide.subtitle)}</p>` : ''}
+            </div>
+            <div class="deck-cover-ftr">
+              <span>La Segunda Seguros de Retiro S.A. · Fuente: SSN / FACPCE</span>
+              <span></span>
+            </div>
+            <div class="mosaic-strip" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          </section>
+        `;
+      }
+
+      // Diapositivas interiores limpias — Estilo "Balances Mercado Asegurador":
+      // Encabezado carmesí con logo negativo + SOLO el título (sin subtítulos ni píldoras de contexto/filtros)
+      let bodyStageHtml = '';
+
+      if (slide.kind === 'kpi') {
+        const cards = slide.cards || [];
+        const layoutClass = `kpi-layout-${Math.min(4, Math.max(1, cards.length))}`;
+        bodyStageHtml = `
+          <div class="deck-kpi-stage ${layoutClass}">
+            ${renderKpiCardsHtml(cards)}
+          </div>
+        `;
+      } else if (slide.kind === 'chart') {
+        bodyStageHtml = `
+          <div class="deck-chart-stage">
+            <img src="${slide.imageDataUrl}" alt="${escapeHtml(slide.title)}" />
+            ${slide.chartNotes ? `<div class="deck-slide-notes"><div class="chart-info-note">${escapeHtml(slide.chartNotes)}</div></div>` : ''}
+          </div>
+        `;
+      } else if (slide.kind === 'table') {
+        bodyStageHtml = `
+          <div class="deck-table-stage ${slide.denseCols ? 'dense-cols' : ''}">
+            ${renderTableHtmlMarkup(slide.headers, slide.rows)}
+          </div>
+        `;
+      }
+
+      const execNoteHtml = slide.note ? `
+        <div class="deck-slide-exec-note"><strong>Nota:</strong> ${escapeHtml(slide.note)}</div>
+      ` : '';
+
+      return `
+        <section class="deck-slide deck-slide-content">
+          <header class="deck-slide-hdr">
+            <div class="deck-slide-hdr-left">
+              <div class="deck-slide-logo">${DECK_BRAND_LOGO_SVG}</div>
+              <div class="deck-slide-title-wrap">
+                <h2 class="deck-slide-title">${escapeHtml(slide.title)}</h2>
+              </div>
+            </div>
+          </header>
+          <div class="deck-slide-body">
+            ${bodyStageHtml}
+            ${execNoteHtml}
+          </div>
+          <footer class="deck-slide-ftr">
+            <span>${escapeHtml(slide.sourceFooter || DEFAULT_SOURCE_FOOTER)}</span>
+            <span>Diapositiva ${slide.slideNumber} / ${slide.totalSlides}</span>
+          </footer>
+        </section>
+      `;
+    }
+
+    // --------------------------------------------------------
+    // 14.3. DRAWER LATERAL CON MINIATURAS REALES Y DRAG & DROP
+    // --------------------------------------------------------
+    function renderItemThumbnailHtml(item) {
+      if (item.type === 'chart') {
+        return `<img class="deck-thumb-img" src="${item.imageDataUrl}" alt="${escapeHtml(item.title)}" />`;
+      }
+
+      if (item.type === 'kpi' || item.type === 'kpi-panel') {
+        const cards = (item.cards || []).slice(0, 4);
+        const layoutClass = `kpi-layout-${Math.min(4, Math.max(1, cards.length))}`;
+        return `
+          <div class="deck-thumb-html-inner">
+            <div class="deck-kpi-stage ${layoutClass}">
+              ${renderKpiCardsHtml(cards)}
+            </div>
+          </div>
+          ${(item.cards || []).length > 4 ? `<span class="absolute bottom-1 right-1 px-1 py-0.2 rounded bg-slate-900/80 text-white text-[8px] font-mono z-10">+${item.cards.length - 4}</span>` : ''}
+        `;
+      }
+
+      if (item.type === 'table') {
+        const previewRows = (item.rows || []).slice(0, 10);
+        const denseCols = (item.headers || []).length >= 9;
+        return `
+          <div class="deck-thumb-html-inner" style="justify-content:flex-start;">
+            <div class="deck-table-stage ${denseCols ? 'dense-cols' : ''}">
+              ${renderTableHtmlMarkup(item.headers || [], previewRows)}
+            </div>
+          </div>
+          <span class="absolute bottom-1 right-1 px-1 rounded bg-slate-900/80 text-white text-[8px] font-mono z-10">${(item.rows || []).length} filas</span>
+        `;
+      }
+
+      return '';
+    }
+
+    function renderCoverMiniPreview() {
+      const box = document.getElementById('deck-cover-mini-preview');
+      if (!box) return;
+      const t = (deckState.coverTitle || '').trim() || 'Informe Actuarial y Financiero Ejecutivo';
+      const s = (deckState.coverSubtitle || '').trim();
+      box.innerHTML = `
+        <div class="w-full h-full flex flex-col justify-between text-left relative overflow-hidden">
+          <div class="p-2 flex-1 flex flex-col justify-between min-h-0">
+            <div class="opacity-95" style="transform:scale(0.24);transform-origin:top left;height:11px;width:200px;">${DECK_BRAND_LOGO_SVG}</div>
+            <div>
+              <div class="text-[5.5px] text-white/80 uppercase tracking-wider truncate">Tablero Actuarial y Financiero</div>
+              <div class="text-[8px] font-bold text-white leading-tight line-clamp-2">${escapeHtml(t)}</div>
+              ${s ? `<div class="text-[6px] text-white/90 truncate mt-0.5">${escapeHtml(s)}</div>` : ''}
+            </div>
+          </div>
+          <div class="mosaic-strip" style="height:3px;" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+      `;
+    }
+
+    function renderDeckDrawer() {
+      const { slides, itemSlideRanges } = compileDeckSlides();
+
+      // Sincronizar controles de portada y opciones
+      const covToggle = document.getElementById('deck-cover-toggle');
+      const covFields = document.getElementById('deck-cover-fields');
+      const covTitleInput = document.getElementById('deck-cover-title-input');
+      const covSubInput = document.getElementById('deck-cover-subtitle-input');
+      const grpToggle = document.getElementById('deck-group-kpis-toggle');
+      const subHeader = document.getElementById('deck-drawer-subtitle');
+      const clearBtn = document.getElementById('btn-deck-clear');
+
+      if (covToggle) covToggle.checked = !!deckState.coverEnabled;
+      if (covFields) covFields.style.display = deckState.coverEnabled ? '' : 'none';
+      if (covTitleInput && document.activeElement !== covTitleInput) covTitleInput.value = deckState.coverTitle || '';
+      if (covSubInput && document.activeElement !== covSubInput) covSubInput.value = deckState.coverSubtitle || '';
+      if (grpToggle) grpToggle.checked = !!deckState.groupConsecutiveKpis;
+
+      renderCoverMiniPreview();
+
+      const itemCount = deckState.items.length;
+      const slideCount = slides.length;
+      if (subHeader) {
+        subHeader.textContent = `${itemCount} ${itemCount === 1 ? 'elemento' : 'elementos'} • ${slideCount} ${slideCount === 1 ? 'diapositiva' : 'diapositivas'} (16:9)`;
+      }
+      if (clearBtn) {
+        clearBtn.style.display = itemCount > 0 ? '' : 'none';
+      }
+
+      const listEl = document.getElementById('deck-items-list');
+      if (!listEl) return;
+
+      if (itemCount === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center space-y-2">
+            <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center">
+              <i class="fas fa-plus"></i>
+            </div>
+            <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Aún no hay instantáneas capturadas</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              Hacé click en el botón <span class="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 font-bold">+</span> de cualquier tarjeta KPI, gráfico o tabla del tablero para congelar su estado actual y sumarlo a tu presentación.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const typeLabelMap = {
+        'kpi': 'Tarjeta KPI',
+        'kpi-panel': 'Panel KPI',
+        'chart': 'Gráfico 2×',
+        'table': 'Tabla'
+      };
+
+      listEl.innerHTML = deckState.items.map((item, idx) => {
+        const range = itemSlideRanges[item.uid];
+        let slideTag = '';
+        if (range) {
+          slideTag = range.startSlide === range.endSlide
+            ? `Diapositiva ${range.startSlide}`
+            : `Diapositivas ${range.startSlide}–${range.endSlide}`;
+        }
+
+        const extraBadge = item.type === 'kpi-panel'
+          ? ` (${(item.cards || []).length} KPIs)`
+          : item.type === 'table'
+          ? ` (${(item.rows || []).length} filas)`
+          : '';
+
+        const prevIsKpi = idx > 0 && deckState.items[idx - 1].type === 'kpi';
+        const showBreakToggle = item.type === 'kpi' && deckState.groupConsecutiveKpis && prevIsKpi;
+
+        return `
+          <div class="deck-drawer-item rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3 space-y-2.5 shadow-sm"
+               data-deck-idx="${idx}"
+               ondragstart="onDeckItemDragStart(event, ${idx})"
+               ondragover="onDeckItemDragOver(event, ${idx})"
+               ondragleave="onDeckItemDragLeave(event)"
+               ondrop="onDeckItemDrop(event, ${idx})"
+               ondragend="onDeckItemDragEnd(event)">
+
+            <!-- Barra superior del ítem: arrastre, número, tipo y controles -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="deck-drag-handle cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 px-1 select-none"
+                      onmousedown="enableDeckParentDrag(this)"
+                      title="Arrastrar para reordenar">⋮⋮</span>
+                <span class="w-5 h-5 rounded-md bg-brand-red text-white text-[10px] font-mono font-bold flex items-center justify-center flex-shrink-0">${idx + 1}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 truncate">${escapeHtml((typeLabelMap[item.type] || 'Ítem') + extraBadge)}</span>
+                ${slideTag ? `<button type="button" onclick="openDeckPreview(${Math.max(0, (range?.startSlide || 1) - 1)})" class="text-[10px] font-mono text-brand-blue hover:underline truncate cursor-pointer" title="Ver en Vista Previa">${escapeHtml(slideTag)}</button>` : ''}
+              </div>
+
+              <div class="flex items-center gap-1 flex-shrink-0">
+                <button type="button" onclick="moveDeckItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer" title="Subir (↑)">↑</button>
+                <button type="button" onclick="moveDeckItem(${idx}, 1)" ${idx === itemCount - 1 ? 'disabled' : ''} class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer" title="Bajar (↓)">↓</button>
+                <button type="button" onclick="removeDeckItem(${idx})" class="w-6 h-6 rounded-md border border-red-200 dark:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-950/60 text-red-600 dark:text-red-400 text-[11px] font-bold flex items-center justify-center cursor-pointer" title="Quitar elemento">✕</button>
+              </div>
+            </div>
+
+            ${range && range.isGroupedFollower ? `
+              <div class="text-[10px] text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900/50 rounded-lg px-2.5 py-1 flex items-center justify-between gap-2">
+                <span><i class="fas fa-object-group mr-1"></i>Agrupado en ${escapeHtml(slideTag)} junto con #${range.headIndex}</span>
+                ${showBreakToggle ? `<button type="button" onclick="toggleKpiBreakBefore(${idx})" class="underline font-semibold cursor-pointer">Separar slide</button>` : ''}
+              </div>
+            ` : (showBreakToggle && item.breakBefore ? `
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 flex items-center justify-between px-1">
+                <span>Inicia nueva diapositiva KPI</span>
+                <button type="button" onclick="toggleKpiBreakBefore(${idx})" class="text-brand-blue underline cursor-pointer">Agrupar con anterior</button>
+              </div>
+            ` : '')}
+
+            <!-- Miniatura visual 16:9 + Campos editables -->
+            <div class="flex items-start gap-2.5">
+              <div class="deck-thumb-box cursor-pointer"
+                   onmousedown="enableDeckParentDrag(this)"
+                   onclick="openDeckPreview(${Math.max(0, (range?.startSlide || 1) - 1)})"
+                   title="Click para previsualizar diapositiva • Arrastrar para reordenar">
+                ${renderItemThumbnailHtml(item)}
+              </div>
+
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <input type="text"
+                       value="${escapeHtml(item.title || '')}"
+                       onmousedown="disableDeckParentDrag(this)"
+                       oninput="updateDeckItemField(${idx}, 'title', this.value)"
+                       placeholder="Título de la diapositiva"
+                       class="w-full px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-brand-red">
+                <textarea rows="2"
+                          onmousedown="disableDeckParentDrag(this)"
+                          oninput="updateDeckItemField(${idx}, 'note', this.value)"
+                          placeholder="Nota / conclusión ejecutiva opcional..."
+                          class="w-full px-2.5 py-1 rounded-lg text-[11px] bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-brand-red resize-y">${escapeHtml(item.note || '')}</textarea>
+              </div>
+            </div>
+
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Handlers de interacción en el Drawer
+    function openDeckDrawer() {
+      renderDeckDrawer();
+      document.getElementById('deck-drawer-backdrop')?.classList.add('open');
+      document.getElementById('deck-drawer')?.classList.add('open');
+    }
+
+    function closeDeckDrawer() {
+      document.getElementById('deck-drawer-backdrop')?.classList.remove('open');
+      document.getElementById('deck-drawer')?.classList.remove('open');
+    }
+
+    function toggleDeckCover(enabled) {
+      deckState.coverEnabled = !!enabled;
+      saveDeckToStorage(true);
+      renderDeckDrawer();
+    }
+
+    function updateDeckCoverMeta(field, val) {
+      if (field === 'title') deckState.coverTitle = val;
+      if (field === 'subtitle') deckState.coverSubtitle = val;
+      renderCoverMiniPreview();
+      saveDeckToStorage(false);
+    }
+
+    function toggleDeckGroupKpis(enabled) {
+      deckState.groupConsecutiveKpis = !!enabled;
+      saveDeckToStorage(true);
+      renderDeckDrawer();
+    }
+
+    function toggleKpiBreakBefore(idx) {
+      const it = deckState.items[idx];
+      if (!it) return;
+      it.breakBefore = !it.breakBefore;
+      saveDeckToStorage(true);
+      renderDeckDrawer();
+    }
+
+    function updateDeckItemField(idx, field, val) {
+      const item = deckState.items[idx];
+      if (!item) return;
+      if (field === 'title') {
+        item.title = val;
+        item.titleEdited = true;
+      } else if (field === 'note') {
+        item.note = val;
+      }
+      saveDeckToStorage(false);
+    }
+
+    function moveDeckItem(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= deckState.items.length) return;
+      const [moved] = deckState.items.splice(idx, 1);
+      deckState.items.splice(target, 0, moved);
+      saveDeckToStorage(true);
+      renderDeckDrawer();
+    }
+
+    function removeDeckItem(idx) {
+      if (idx < 0 || idx >= deckState.items.length) return;
+      deckState.items.splice(idx, 1);
+      saveDeckToStorage(true);
+      updateDeckBadgeCount();
+      renderDeckDrawer();
+    }
+
+    function clearDeckItems() {
+      if (deckState.items.length === 0) return;
+      if (!window.confirm('¿Deseás vaciar todos los elementos capturados de la presentación?')) return;
+      deckState.items = [];
+      saveDeckToStorage(true);
+      updateDeckBadgeCount();
+      renderDeckDrawer();
+      showDeckToast('Lista de presentación vaciada');
+    }
+
+    // Drag & Drop nativo HTML5
+    function enableDeckParentDrag(el) {
+      const card = el.closest('.deck-drawer-item');
+      if (card) card.setAttribute('draggable', 'true');
+    }
+
+    function disableDeckParentDrag(el) {
+      const card = el.closest('.deck-drawer-item');
+      if (card) card.setAttribute('draggable', 'false');
+    }
+
+    function onDeckItemDragStart(e, idx) {
+      deckDragSrcIdx = idx;
+      const card = e.currentTarget;
+      if (card) setTimeout(() => card.classList.add('dragging'), 0);
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(idx));
+      }
+    }
+
+    function onDeckItemDragOver(e, idx) {
+      e.preventDefault();
+      if (deckDragSrcIdx === null || deckDragSrcIdx === idx) return;
+      const card = e.currentTarget;
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const isTopHalf = (e.clientY - rect.top) < (rect.height / 2);
+      card.classList.toggle('drag-over-top', isTopHalf);
+      card.classList.toggle('drag-over-bottom', !isTopHalf);
+    }
+
+    function onDeckItemDragLeave(e) {
+      const card = e.currentTarget;
+      if (card) card.classList.remove('drag-over-top', 'drag-over-bottom');
+    }
+
+    function onDeckItemDrop(e, targetIdx) {
+      e.preventDefault();
+      const card = e.currentTarget;
+      const rect = card ? card.getBoundingClientRect() : null;
+      const insertAfter = rect ? ((e.clientY - rect.top) >= (rect.height / 2)) : false;
+      if (card) card.classList.remove('drag-over-top', 'drag-over-bottom');
+
+      if (deckDragSrcIdx === null || deckDragSrcIdx === targetIdx) {
+        deckDragSrcIdx = null;
+        return;
+      }
+
+      const [moved] = deckState.items.splice(deckDragSrcIdx, 1);
+      let dest = targetIdx;
+      if (deckDragSrcIdx < targetIdx) dest -= 1;
+      if (insertAfter) dest += 1;
+      dest = Math.max(0, Math.min(deckState.items.length, dest));
+
+      deckState.items.splice(dest, 0, moved);
+      deckDragSrcIdx = null;
+      saveDeckToStorage(true);
+      renderDeckDrawer();
+    }
+
+    function onDeckItemDragEnd(e) {
+      deckDragSrcIdx = null;
+      document.querySelectorAll('.deck-drawer-item').forEach(el => {
+        el.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+        el.removeAttribute('draggable');
+      });
+    }
+
+    // --------------------------------------------------------
+    // 14.4. VISTA PREVIA INTERACTIVA A PANTALLA COMPLETA
+    //       (ESCALADO Y TIRA DE PÍLDORAS DE BALANCES MERCADO ASEGURADOR)
+    // --------------------------------------------------------
+    function updatePreviewStageScale() {
+      if (!deckPreviewState.isOpen) return;
+      const viewport = document.getElementById('deck-preview-viewport');
+      const wrap = document.getElementById('deck-preview-scale-wrap');
+      const slideEl = wrap ? wrap.querySelector('.deck-slide') : null;
+      if (!viewport || !wrap || !slideEl) return;
+
+      slideEl.style.transform = 'none';
+      const natW = slideEl.offsetWidth || 1122.5;
+      const natH = slideEl.offsetHeight || 629.3;
+
+      const availW = Math.max(240, viewport.clientWidth - 36);
+      const availH = Math.max(160, viewport.clientHeight - 28);
+      const scale = Math.max(0.18, Math.min(availW / natW, availH / natH, 1.45));
+
+      wrap.style.width = `${Math.floor(natW * scale)}px`;
+      wrap.style.height = `${Math.floor(natH * scale)}px`;
+      slideEl.style.transform = `scale(${scale.toFixed(4)})`;
+    }
+
+    function renderActivePreviewSlide() {
+      const slides = deckPreviewState.slides || [];
+      const modal = document.getElementById('deck-preview-modal');
+      const wrap = document.getElementById('deck-preview-scale-wrap');
+      const counter = document.getElementById('deck-preview-counter');
+      const titleEl = document.getElementById('deck-preview-slide-title');
+      const prevBtn = document.getElementById('btn-preview-prev');
+      const nextBtn = document.getElementById('btn-preview-next');
+      const dotsEl = document.getElementById('deck-preview-dots');
+      if (!modal || !wrap) return;
+
+      if (slides.length === 0) {
+        wrap.innerHTML = `
+          <section class="deck-slide deck-slide-content items-center justify-center text-center">
+            <div class="m-auto space-y-2">
+              <div class="text-xl font-bold text-slate-700">Sin diapositivas para mostrar</div>
+              <div class="text-sm text-slate-500">Activá la portada o agregá elementos con el botón + desde el tablero.</div>
+            </div>
+          </section>
+        `;
+        if (counter) counter.textContent = 'Slide 0 de 0';
+        if (titleEl) titleEl.textContent = 'Presentación vacía';
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
+        if (dotsEl) dotsEl.innerHTML = '';
+        updatePreviewStageScale();
+        return;
+      }
+
+      deckPreviewState.currentIndex = Math.max(0, Math.min(slides.length - 1, deckPreviewState.currentIndex));
+      const active = slides[deckPreviewState.currentIndex];
+
+      wrap.innerHTML = renderSingleSlideHtml(active);
+      if (counter) counter.textContent = `Slide ${active.slideNumber} de ${active.totalSlides}`;
+      if (titleEl) titleEl.textContent = active.kind === 'cover' ? `Portada — ${active.title}` : active.title;
+      if (prevBtn) prevBtn.disabled = deckPreviewState.currentIndex <= 0;
+      if (nextBtn) nextBtn.disabled = deckPreviewState.currentIndex >= slides.length - 1;
+
+      if (dotsEl) {
+        dotsEl.innerHTML = slides.map((s, idx) => {
+          const pillLabel = s.kind === 'cover' ? 'Portada' : `Slide ${idx + 1}`;
+          return `
+            <button type="button"
+                    onclick="goToDeckPreviewSlide(${idx})"
+                    title="Diapositiva ${idx + 1}: ${escapeHtml(s.title)}"
+                    class="deck-strip-pill ${idx === deckPreviewState.currentIndex ? 'active' : ''}">${pillLabel}</button>
+          `;
+        }).join('');
+      }
+
+      updatePreviewStageScale();
+    }
+
+    function openDeckPreview(startIndex = 0) {
+      const { slides } = compileDeckSlides();
+      deckPreviewState.slides = slides;
+      deckPreviewState.currentIndex = Math.max(0, Math.min(Math.max(0, slides.length - 1), startIndex));
+      deckPreviewState.isOpen = true;
+
+      const modal = document.getElementById('deck-preview-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      renderActivePreviewSlide();
+      requestAnimationFrame(updatePreviewStageScale);
+    }
+
+    function closeDeckPreview() {
+      deckPreviewState.isOpen = false;
+      const modal = document.getElementById('deck-preview-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function stepDeckPreview(delta) {
+      if (!deckPreviewState.isOpen) return;
+      const next = deckPreviewState.currentIndex + delta;
+      if (next < 0 || next >= deckPreviewState.slides.length) return;
+      deckPreviewState.currentIndex = next;
+      renderActivePreviewSlide();
+    }
+
+    function goToDeckPreviewSlide(idx) {
+      if (!deckPreviewState.isOpen) return;
+      deckPreviewState.currentIndex = idx;
+      renderActivePreviewSlide();
+    }
+
+    // --------------------------------------------------------
+    // 14.5. EXPORTACIÓN A PDF VECTORIAL NATIVO (@media print)
+    // --------------------------------------------------------
+    function buildPrintRootDom() {
+      const printRoot = document.getElementById('deck-print-root');
+      if (!printRoot) return [];
+      const { slides } = compileDeckSlides();
+      if (slides.length === 0) {
+        printRoot.innerHTML = '';
+        return [];
+      }
+      printRoot.innerHTML = slides.map(s => renderSingleSlideHtml(s)).join('');
+      return slides;
+    }
+
+    async function exportDeckToPdf() {
+      const slides = buildPrintRootDom();
+      if (slides.length === 0) {
+        showDeckToast('Activá la portada o agregá al menos un elemento antes de exportar');
+        return;
+      }
+
+      const printRoot = document.getElementById('deck-print-root');
+      const imgs = printRoot ? Array.from(printRoot.querySelectorAll('img')) : [];
+      await Promise.all(imgs.map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+        if (typeof img.decode === 'function') {
+          return img.decode().catch(() => {});
+        }
+        return new Promise(resolve => {
+          img.onload = () => resolve();
+          img.onerror = () => resolve();
+        });
+      }));
+
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      window.print();
+    }
+
+    function initDeckBuilder() {
+      loadDeckFromStorage();
+      updateDeckBadgeCount();
+      renderDeckDrawer();
+
+      window.addEventListener('resize', () => {
+        if (deckPreviewState.isOpen) updatePreviewStageScale();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (deckPreviewState.isOpen) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeDeckPreview();
+          } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            e.preventDefault();
+            stepDeckPreview(-1);
+          } else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+            e.preventDefault();
+            stepDeckPreview(1);
+          }
+          return;
+        }
+        if (e.key === 'Escape') {
+          const drawer = document.getElementById('deck-drawer');
+          if (drawer && drawer.classList.contains('open')) {
+            closeDeckDrawer();
+          }
+        }
+      });
+
+      window.addEventListener('beforeprint', () => {
+        buildPrintRootDom();
+      });
+    }
+
+    // 15. INICIALIZACIÓN ROBUSTA Y SEGURA
 
     function initDashboard() {
 
@@ -2519,6 +5148,8 @@
       try { renderAllChartsAndKPIs(); } catch(e) { console.warn('KPIs init warning:', e); }
 
       try { renderSeriesTable(); } catch(e) { console.warn('Series table warning:', e); }
+
+      try { initDeckBuilder(); } catch(e) { console.warn('DeckBuilder init warning:', e); }
 
       try { if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons(); } catch(e) {}
 

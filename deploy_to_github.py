@@ -122,7 +122,7 @@ def main():
     new_tree_sha = json.loads(t_text)["sha"]
 
     # Crear un único commit atómico
-    commit_msg = "Feat: Actualizacion Tablero Octubre 2026 (44 meses) y despliegue atomico"
+    commit_msg = "Feat: Incorpora Armador de Presentaciones Ejecutivas en PDF (Deck Builder 16:9)"
     nc_status, nc_text = http_request(
         "POST",
         f"https://api.github.com/repos/{full_repo}/git/commits",
