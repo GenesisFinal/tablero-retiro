@@ -1620,14 +1620,14 @@
         </div>
       </div>
 
-      <!-- Gráficos Comparativos (Flujos Mes/Acum/Prom + Puente Actuarial de CT) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Gráficos Comparativos (Flujos Mes/Acum/Prom + Puente Actuarial de CT de ancho completo para proyección) -->
+      <div class="grid grid-cols-1 gap-6">
         <!-- Gráfico 1: Flujos Operativos (Mes vs Mes | Acumulado Ejercicio | Promedio Mensual Ej.) -->
-        <div class="glass-card p-4 rounded-2xl space-y-3">
+        <div class="glass-card p-4 sm:p-5 rounded-2xl space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h3 id="title-comp-flujos" class="text-xs font-bold text-slate-900 dark:text-white">Comparativa de Flujos Operativos</h3>
-              <p id="sub-comp-flujos" class="text-[11px] text-slate-500 dark:text-slate-400 font-mono"></p>
+              <h3 id="title-comp-flujos" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Comparativa de Flujos Operativos</h3>
+              <p id="sub-comp-flujos" class="text-xs text-slate-500 dark:text-slate-400 font-mono"></p>
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <div class="flex gap-1 bg-slate-200 dark:bg-slate-800 p-0.5 rounded-lg text-[11px]">
@@ -1642,23 +1642,23 @@
         </div>
 
         <!-- Gráfico 2: Puente Actuarial de Cartera (CT A -> CT B) o Stocks por Etapa -->
-        <div class="glass-card p-4 rounded-2xl space-y-3">
+        <div class="glass-card p-5 sm:p-6 rounded-2xl space-y-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h3 id="title-comp-bridge" class="text-xs font-bold text-slate-900 dark:text-white">Conciliación de Compromiso Técnico entre Fechas</h3>
-              <p id="sub-comp-bridge" class="text-[11px] text-slate-500 dark:text-slate-400 font-mono"></p>
+              <h3 id="title-comp-bridge" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Conciliación de Compromiso Técnico entre Fechas</h3>
+              <p id="sub-comp-bridge" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-mono mt-0.5"></p>
             </div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <div class="flex gap-1 bg-slate-200 dark:bg-slate-800 p-0.5 rounded-lg text-[11px]">
-                <button id="btn-comp-br-bridge" type="button" onclick="setCompBridgeMode('bridge')" class="btn-filter active px-2 py-0.5 rounded">Puente CT</button>
-                <button id="btn-comp-br-etapas" type="button" onclick="setCompBridgeMode('etapas')" class="btn-filter px-2 py-0.5 rounded">Stocks por Etapa</button>
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="flex gap-1 bg-slate-200 dark:bg-slate-800 p-1 rounded-lg text-xs">
+                <button id="btn-comp-br-bridge" type="button" onclick="setCompBridgeMode('bridge')" class="btn-filter active px-2.5 py-1 rounded">Puente CT</button>
+                <button id="btn-comp-br-etapas" type="button" onclick="setCompBridgeMode('etapas')" class="btn-filter px-2.5 py-1 rounded">Stocks por Etapa</button>
               </div>
               <button type="button" onclick="captureChartById(this, 'chart-comp-bridge', document.getElementById('title-comp-bridge')?.textContent || 'Conciliación de Compromiso Técnico')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
             </div>
           </div>
-          <div id="comp-bridge-summary" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
-          <div class="h-72 w-full"><canvas id="chart-comp-bridge"></canvas></div>
-          <p id="note-comp-bridge" class="chart-note text-[10px] text-slate-500 dark:text-slate-400 font-mono leading-snug"></p>
+          <div id="comp-bridge-summary" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          <div class="h-[410px] w-full"><canvas id="chart-comp-bridge"></canvas></div>
+          <p id="note-comp-bridge" class="chart-note text-xs sm:text-[13.5px] text-slate-600 dark:text-slate-300 font-mono leading-relaxed"></p>
         </div>
       </div>
 
@@ -4570,23 +4570,27 @@
           const deltaPctVsStart = Math.abs(bridge.ctStart) > 1e-6 ? ((deltaCt / Math.abs(bridge.ctStart)) * 100) : 0;
           const deltaPctVsStartStr = `${deltaPctVsStart > 0 ? '+' : deltaPctVsStart < 0 ? '−' : ''}${Math.abs(deltaPctVsStart).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 
+          const ctStartValStr = `${currUnit} ${formatNumber(bridge.ctStart / 1e6)} M`;
+          const ctEndValStr = `${currUnit} ${formatNumber(bridge.ctEnd / 1e6)} M`;
+          const ctDiffValStr = `${formatSignedMillions(deltaCt).replace(/^-/, '−')} (${deltaPctVsStartStr})`;
+
           if (summaryBr) {
             summaryBr.classList.remove('hidden');
             const diffToneCls = deltaCt >= 0
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-[#047857] dark:text-[#3AC792]'
-              : 'border-rose-500/40 bg-rose-500/10 text-[#DC2626] dark:text-[#FF593E]';
+              ? 'border-emerald-500/45 bg-emerald-500/10 text-[#047857] dark:text-[#3AC792]'
+              : 'border-rose-500/45 bg-rose-500/10 text-[#DC2626] dark:text-[#FF593E]';
             summaryBr.innerHTML = `
-              <div data-bridge-pill class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 px-3 py-2 flex flex-col justify-between">
-                <span data-bridge-label class="text-[10px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">CT Inicial (${bridge.label0})</span>
-                <span data-bridge-value class="font-mono text-xs sm:text-[13px] font-bold text-[#1D4ED8] dark:text-[#4183CA] mt-0.5">${currUnit} ${formatNumber(bridge.ctStart / 1e6)} M</span>
+              <div data-bridge-pill class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/70 px-4 py-3 flex flex-col justify-between">
+                <span data-bridge-label class="text-xs sm:text-[13px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">CT Inicial (${bridge.label0})</span>
+                <span data-bridge-value class="font-mono text-lg sm:text-[21px] leading-tight font-extrabold text-[#1D4ED8] dark:text-[#4183CA] mt-1">${ctStartValStr}</span>
               </div>
-              <div data-bridge-pill class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 px-3 py-2 flex flex-col justify-between">
-                <span data-bridge-label class="text-[10px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">CT Final (${bridge.label1})</span>
-                <span data-bridge-value class="font-mono text-xs sm:text-[13px] font-bold text-brand-red mt-0.5">${currUnit} ${formatNumber(bridge.ctEnd / 1e6)} M</span>
+              <div data-bridge-pill class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/70 px-4 py-3 flex flex-col justify-between">
+                <span data-bridge-label class="text-xs sm:text-[13px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">CT Final (${bridge.label1})</span>
+                <span data-bridge-value class="font-mono text-lg sm:text-[21px] leading-tight font-extrabold text-brand-red mt-1">${ctEndValStr}</span>
               </div>
-              <div data-bridge-pill class="rounded-xl border ${diffToneCls} px-3 py-2 flex flex-col justify-between">
-                <span data-bridge-label class="text-[10px] uppercase tracking-wider font-semibold opacity-85">Diferencia CT (${bridge.label1} − ${bridge.label0})</span>
-                <span data-bridge-value class="font-mono text-xs sm:text-[13px] font-bold mt-0.5">${formatSignedMillions(deltaCt).replace(/^-/, '−')} (${deltaPctVsStartStr})</span>
+              <div data-bridge-pill class="rounded-xl border ${diffToneCls} px-4 py-3 flex flex-col justify-between">
+                <span data-bridge-label class="text-xs sm:text-[13px] uppercase tracking-wider font-bold opacity-90">Diferencia CT (${bridge.label1} − ${bridge.label0})</span>
+                <span data-bridge-value class="font-mono text-lg sm:text-[21px] leading-tight font-extrabold mt-1">${ctDiffValStr}</span>
               </div>
             `;
           }
@@ -4614,8 +4618,22 @@
           const minBar = Math.min(0, ...valsM);
           const maxBar = Math.max(0, ...valsM);
           const barSpan = Math.max(1e-6, maxBar - minBar);
-          const ySuggestedMax = maxBar > 0 ? (maxBar + barSpan * 0.34) : (barSpan * 0.22);
-          const ySuggestedMin = minBar < 0 ? (minBar - barSpan * 0.34) : (-barSpan * 0.22);
+          const ySuggestedMax = maxBar > 0 ? (maxBar + barSpan * 0.44) : (barSpan * 0.28);
+          const ySuggestedMin = minBar < 0 ? (minBar - barSpan * 0.44) : (-barSpan * 0.28);
+
+          const drawRoundedBox = (ctx, rx, ry, rw, rh, rad) => {
+            ctx.beginPath();
+            ctx.moveTo(rx + rad, ry);
+            ctx.lineTo(rx + rw - rad, ry);
+            ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rad);
+            ctx.lineTo(rx + rw, ry + rh - rad);
+            ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rad, ry + rh);
+            ctx.lineTo(rx + rad, ry + rh);
+            ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rad);
+            ctx.lineTo(rx, ry + rad);
+            ctx.quadraticCurveTo(rx, ry, rx + rad, ry);
+            ctx.closePath();
+          };
 
           const bridgePctPlugin = {
             id: 'bridgePctLabels',
@@ -4623,17 +4641,75 @@
               const { ctx, chartArea, scales } = chartInstance;
               if (!chartArea || !scales || !scales.y) return;
               const liveCanvasEl = document.getElementById('chart-comp-bridge');
-              const darkCanvas = document.documentElement.classList.contains('dark') && (chartInstance.canvas === liveCanvasEl);
+              const isOffscreenExport = (chartInstance.canvas !== liveCanvasEl);
+              const darkCanvas = document.documentElement.classList.contains('dark') && !isOffscreenExport;
 
               ctx.save();
+
+              // En exportación PDF 2x, dibujar arriba las 3 tarjetas de CT Inicial, CT Final y Diferencia CT con tipografía grande
+              if (isOffscreenExport && chartInstance.width >= 700) {
+                const hdrBoxes = [
+                  {
+                    lbl: `CT INICIAL (${bridge.label0.toUpperCase()})`,
+                    val: ctStartValStr,
+                    bg: '#F8FAFC',
+                    stroke: '#CBD5E1',
+                    lblCol: '#475569',
+                    valCol: '#1D4ED8'
+                  },
+                  {
+                    lbl: `CT FINAL (${bridge.label1.toUpperCase()})`,
+                    val: ctEndValStr,
+                    bg: '#F8FAFC',
+                    stroke: '#CBD5E1',
+                    lblCol: '#475569',
+                    valCol: '#E20039'
+                  },
+                  {
+                    lbl: `DIFERENCIA CT (${bridge.label1.toUpperCase()} − ${bridge.label0.toUpperCase()})`,
+                    val: ctDiffValStr,
+                    bg: deltaCt >= 0 ? 'rgba(16, 185, 129, 0.11)' : 'rgba(225, 29, 72, 0.10)',
+                    stroke: deltaCt >= 0 ? 'rgba(16, 185, 129, 0.55)' : 'rgba(225, 29, 72, 0.55)',
+                    lblCol: deltaCt >= 0 ? '#065F46' : '#9F1239',
+                    valCol: deltaCt >= 0 ? '#047857' : '#BE123C'
+                  }
+                ];
+                const padSide = 16;
+                const gap = 14;
+                const availW = chartInstance.width - padSide * 2;
+                const boxW = (availW - gap * 2) / 3;
+                const boxH = 62;
+                const boxY = 8;
+
+                hdrBoxes.forEach((b, bIdx) => {
+                  const bx = padSide + bIdx * (boxW + gap);
+                  drawRoundedBox(ctx, bx, boxY, boxW, boxH, 9);
+                  ctx.fillStyle = b.bg;
+                  ctx.fill();
+                  ctx.lineWidth = 1.25;
+                  ctx.strokeStyle = b.stroke;
+                  ctx.stroke();
+
+                  ctx.textAlign = 'left';
+                  ctx.textBaseline = 'middle';
+                  ctx.font = '700 12.5px Sora, sans-serif';
+                  ctx.fillStyle = b.lblCol;
+                  ctx.fillText(b.lbl, bx + 14, boxY + 19);
+
+                  ctx.font = '800 19.5px "JetBrains Mono", monospace';
+                  ctx.fillStyle = b.valCol;
+                  ctx.fillText(b.val, bx + 14, boxY + 44);
+                });
+              }
+
               // Línea base cero destacada
               const yZero = scales.y.getPixelForValue(0);
               if (yZero >= chartArea.top && yZero <= chartArea.bottom) {
                 ctx.beginPath();
                 ctx.moveTo(chartArea.left, yZero);
                 ctx.lineTo(chartArea.right, yZero);
-                ctx.lineWidth = 1.25;
-                ctx.strokeStyle = darkCanvas ? 'rgba(148, 163, 184, 0.45)' : 'rgba(71, 85, 105, 0.40)';
+                ctx.lineWidth = 1.6;
+                ctx.strokeStyle = darkCanvas ? 'rgba(148, 163, 184, 0.55)' : 'rgba(71, 85, 105, 0.45)';
                 ctx.stroke();
               }
 
@@ -4641,9 +4717,15 @@
               if (!meta || !meta.data) { ctx.restore(); return; }
 
               const slotW = (chartArea.right - chartArea.left) / Math.max(1, meta.data.length);
-              const compactFont = slotW < 108;
-              const fontAmt = compactFont ? '700 9px "JetBrains Mono", monospace' : '700 10px "JetBrains Mono", monospace';
-              const fontPct = compactFont ? '700 9.5px Sora, sans-serif' : '700 10.5px Sora, sans-serif';
+              // Tamaño base para presentación (+60% a +70% mayor: 16px-18px en monto y 17.5px-20px en %)
+              const targetAmtPx = isOffscreenExport ? 17.5 : 16;
+              const targetPctPx = isOffscreenExport ? 19.5 : 18;
+              const fitScale = Math.max(0.65, Math.min(1.0, (slotW - 10) / 195));
+              const amtPx = +(targetAmtPx * fitScale).toFixed(1);
+              const pctPx = +(targetPctPx * fitScale).toFixed(1);
+
+              const fontAmt = `700 ${amtPx}px "JetBrains Mono", monospace`;
+              const fontPct = `800 ${pctPx}px Sora, sans-serif`;
 
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
@@ -4660,52 +4742,41 @@
                 ctx.font = fontPct;
                 const wPct = ctx.measureText(pctTxt).width;
 
-                const padX = compactFont ? 5 : 7;
-                const pillW = Math.min(slotW - 4, Math.max(wAmt, wPct) + padX * 2);
-                const pillH = compactFont ? 30 : 33;
+                const padX = Math.round(12 * fitScale);
+                const pillW = Math.min(slotW - 6, Math.max(wAmt, wPct) + padX * 2);
+                const pillH = Math.round((isOffscreenExport ? 56 : 52) * fitScale);
                 const xPos = barEl.x;
                 const isPos = rawVal >= 0;
-                const rawY = isPos ? (barEl.y - pillH / 2 - 5) : (barEl.y + pillH / 2 + 5);
-                const yPos = Math.max(chartArea.top + pillH / 2 + 1, Math.min(chartArea.bottom - pillH / 2 - 1, rawY));
+                const rawY = isPos ? (barEl.y - pillH / 2 - 7) : (barEl.y + pillH / 2 + 7);
+                const yPos = Math.max(chartArea.top + pillH / 2 + 2, Math.min(chartArea.bottom - pillH / 2 - 2, rawY));
 
                 const isPositiveContribution = rawFull >= 0;
                 const bgFill = darkCanvas
-                  ? (isPositiveContribution ? 'rgba(16, 185, 129, 0.18)' : 'rgba(244, 63, 94, 0.20)')
-                  : (isPositiveContribution ? 'rgba(16, 185, 129, 0.12)' : 'rgba(225, 29, 72, 0.11)');
-                const strokeCol = isPositiveContribution ? 'rgba(16, 185, 129, 0.55)' : 'rgba(239, 68, 68, 0.55)';
-                const amtCol = darkCanvas ? '#F8FAFC' : '#0F172A';
+                  ? (isPositiveContribution ? 'rgba(16, 185, 129, 0.20)' : 'rgba(244, 63, 94, 0.22)')
+                  : (isPositiveContribution ? 'rgba(16, 185, 129, 0.13)' : 'rgba(225, 29, 72, 0.12)');
+                const strokeCol = isPositiveContribution ? 'rgba(16, 185, 129, 0.65)' : 'rgba(239, 68, 68, 0.65)';
+                const amtCol = darkCanvas ? '#FFFFFF' : '#0F172A';
                 const pctCol = darkCanvas
                   ? (isPositiveContribution ? '#6EE7B7' : '#FDA4AF')
                   : (isPositiveContribution ? '#047857' : '#BE123C');
 
                 const rx = xPos - pillW / 2;
                 const ry = yPos - pillH / 2;
-                const rad = 6;
-                ctx.beginPath();
-                ctx.moveTo(rx + rad, ry);
-                ctx.lineTo(rx + pillW - rad, ry);
-                ctx.quadraticCurveTo(rx + pillW, ry, rx + pillW, ry + rad);
-                ctx.lineTo(rx + pillW, ry + pillH - rad);
-                ctx.quadraticCurveTo(rx + pillW, ry + pillH, rx + pillW - rad, ry + pillH);
-                ctx.lineTo(rx + rad, ry + pillH);
-                ctx.quadraticCurveTo(rx, ry + pillH, rx, ry + pillH - rad);
-                ctx.lineTo(rx, ry + rad);
-                ctx.quadraticCurveTo(rx, ry, rx + rad, ry);
-                ctx.closePath();
+                drawRoundedBox(ctx, rx, ry, pillW, pillH, 8);
                 ctx.fillStyle = bgFill;
                 ctx.fill();
-                ctx.lineWidth = 1;
+                ctx.lineWidth = 1.5;
                 ctx.strokeStyle = strokeCol;
                 ctx.stroke();
 
-                const lineOffset = compactFont ? 6 : 6.8;
+                const lineOffset = +(11.2 * fitScale).toFixed(1);
                 ctx.font = fontAmt;
                 ctx.fillStyle = amtCol;
                 ctx.fillText(amtTxt, xPos, yPos - lineOffset);
 
                 ctx.font = fontPct;
                 ctx.fillStyle = pctCol;
-                ctx.fillText(pctTxt, xPos, yPos + lineOffset + 0.5);
+                ctx.fillText(pctTxt, xPos, yPos + lineOffset + 1);
               });
 
               ctx.restore();
@@ -4720,8 +4791,8 @@
                 label: `Variación por Factor (${currUnit} Millones)`,
                 data: valsM,
                 backgroundColor: barColors,
-                borderRadius: 5,
-                maxBarThickness: 68
+                borderRadius: 6,
+                maxBarThickness: 96
               }]
             },
             plugins: [bridgePctPlugin],
@@ -4729,11 +4800,14 @@
               responsive: true,
               maintainAspectRatio: false,
               layout: {
-                padding: { top: 18, bottom: 14 }
+                padding: { top: 24, bottom: 14 }
               },
               plugins: {
                 legend: { display: false },
                 tooltip: {
+                  titleFont: { family: 'Sora', size: 14, weight: '700' },
+                  bodyFont: { family: 'JetBrains Mono', size: 14, weight: '600' },
+                  padding: 12,
                   callbacks: {
                     label: ctx => {
                       const v = ctx.raw || 0;
@@ -4746,12 +4820,23 @@
                 }
               },
               scales: {
-                x: { grid: { display: false }, ticks: { color: isDark ? '#94A3B8' : '#475569', font: { family: 'Sora', size: 10.5, weight: '600' } } },
+                x: {
+                  grid: { display: false },
+                  ticks: {
+                    color: isDark ? '#E2E8F0' : '#1E293B',
+                    padding: 8,
+                    font: { family: 'Sora', size: 16, weight: '700' }
+                  }
+                },
                 y: {
                   suggestedMin: ySuggestedMin,
                   suggestedMax: ySuggestedMax,
-                  grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' },
-                  ticks: { color: isDark ? '#94A3B8' : '#475569', callback: v => `${currUnit} ${v.toLocaleString('es-AR')} M` }
+                  grid: { color: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)' },
+                  ticks: {
+                    color: isDark ? '#CBD5E1' : '#334155',
+                    font: { family: 'JetBrains Mono', size: 15, weight: '600' },
+                    callback: v => `${currUnit} ${v.toLocaleString('es-AR')} M`
+                  }
                 }
               }
             }
@@ -5409,6 +5494,8 @@
           return copy;
         });
 
+        const isBridgeExport = Array.isArray(liveChart.config.plugins) &&
+          liveChart.config.plugins.some(p => p && p.id === 'bridgePctLabels');
         const baseOpts = cloneChartOptionsPreservingCallbacks(liveChart.config.options || {});
         const basePad = (baseOpts.layout && baseOpts.layout.padding) || {};
         const opts = {
@@ -5419,7 +5506,7 @@
           devicePixelRatio: 2,
           layout: {
             padding: {
-              top: Math.max(12, Number(basePad.top) || 0),
+              top: isBridgeExport ? 90 : Math.max(12, Number(basePad.top) || 0),
               right: Math.max(22, Number(basePad.right) || 0),
               bottom: Math.max(10, Number(basePad.bottom) || 0),
               left: Math.max(12, Number(basePad.left) || 0)
@@ -5445,6 +5532,7 @@
 
         if (!isPie && opts.scales) {
           if (opts.scales.x) {
+            const origXFont = (opts.scales.x.ticks && opts.scales.x.ticks.font) || {};
             opts.scales.x = {
               ...opts.scales.x,
               grid: {
@@ -5453,12 +5541,17 @@
               },
               ticks: {
                 ...(opts.scales.x.ticks || {}),
-                color: '#334155',
-                font: { family: 'Sora', size: 11.5, weight: '500' }
+                color: isBridgeExport ? '#0F172A' : '#334155',
+                font: {
+                  family: 'Sora',
+                  size: isBridgeExport ? 17.5 : Math.max(11.5, Number(origXFont.size) || 11.5),
+                  weight: isBridgeExport ? '700' : (origXFont.weight || '500')
+                }
               }
             };
           }
           if (opts.scales.y) {
+            const origYFont = (opts.scales.y.ticks && opts.scales.y.ticks.font) || {};
             opts.scales.y = {
               ...opts.scales.y,
               grid: {
@@ -5468,7 +5561,11 @@
               ticks: {
                 ...(opts.scales.y.ticks || {}),
                 color: '#334155',
-                font: { family: 'JetBrains Mono', size: 11.5, weight: '500' }
+                font: {
+                  family: 'JetBrains Mono',
+                  size: isBridgeExport ? 15.5 : Math.max(11.5, Number(origYFont.size) || 11.5),
+                  weight: isBridgeExport ? '600' : (origYFont.weight || '500')
+                }
               }
             };
           }
@@ -5544,18 +5641,6 @@
           if (parts.length > 0) notes.push(parts.join('  •  '));
         }
       }
-      if (canvasId === 'chart-comp-bridge') {
-        const bridgeSummary = document.getElementById('comp-bridge-summary');
-        if (bridgeSummary && bridgeSummary.offsetParent !== null && !bridgeSummary.classList.contains('hidden')) {
-          const pills = Array.from(bridgeSummary.querySelectorAll('[data-bridge-pill]'));
-          const parts = pills.map(p => {
-            const l = (p.querySelector('[data-bridge-label]')?.textContent || '').trim();
-            const v = (p.querySelector('[data-bridge-value]')?.textContent || '').trim();
-            return (l && v) ? `${l}: ${v}` : '';
-          }).filter(Boolean);
-          if (parts.length > 0) notes.unshift(parts.join('  •  '));
-        }
-      }
       return notes.join(' • ');
     }
 
@@ -5586,8 +5671,10 @@
       slideTitle = slideTitle || 'Gráfico Ejecutivo';
 
       const isPie = liveChart && (liveChart.config.type === 'doughnut' || liveChart.config.type === 'pie');
+      const isBridge = liveChart && Array.isArray(liveChart.config.plugins) &&
+        liveChart.config.plugins.some(p => p && p.id === 'bridgePctLabels');
       const logicalW = isPie ? 960 : 1080;
-      const logicalH = 480;
+      const logicalH = isBridge ? 520 : 480;
 
       let imageDataUrl = renderLiveChartOffscreen2x(liveChart, logicalW, logicalH);
       if (!imageDataUrl) {
