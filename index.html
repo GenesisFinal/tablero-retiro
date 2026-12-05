@@ -1656,6 +1656,7 @@
               <button type="button" onclick="captureChartById(this, 'chart-comp-bridge', document.getElementById('title-comp-bridge')?.textContent || 'Conciliación de Compromiso Técnico')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
             </div>
           </div>
+          <div id="comp-bridge-summary" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
           <div class="h-64 w-full"><canvas id="chart-comp-bridge"></canvas></div>
           <p id="note-comp-bridge" class="chart-note text-[10px] text-slate-500 dark:text-slate-400 font-mono leading-snug"></p>
         </div>
@@ -4558,65 +4559,195 @@
         const tBr = document.getElementById('title-comp-bridge');
         const sBr = document.getElementById('sub-comp-bridge');
 
+        const summaryBr = document.getElementById('comp-bridge-summary');
+
         if (compBridgeMode === 'bridge' && bridge.monthsSpan > 0) {
           if (tBr) tBr.textContent = `Puente de Evolución de Cartera (${bridge.label0} → ${bridge.label1})`;
-          if (sBr) sBr.textContent = `Conciliación de ${bridge.monthsSpan} ${bridge.monthsSpan === 1 ? 'mes' : 'meses'} entre cierres${applyReal ? ' • Moneda Constante' : ''}`;
+          if (sBr) sBr.textContent = ` Aporte % de cada factor a la variación neta de CT (${bridge.monthsSpan} ${bridge.monthsSpan === 1 ? 'mes' : 'meses'})${applyReal ? ' • Moneda Constante' : ''}`;
 
-          const valsM = [
-            bridge.ctStart / 1e6,
-            bridge.primas / 1e6,
-            -bridge.rentas / 1e6,
-            -bridge.rescates / 1e6,
-            bridge.finTc / 1e6,
-            bridge.ctEnd / 1e6
+          const deltaCt = bridge.ctEnd - bridge.ctStart;
+          const absDeltaCt = Math.abs(deltaCt);
+          const deltaPctVsStart = Math.abs(bridge.ctStart) > 1e-6 ? ((deltaCt / Math.abs(bridge.ctStart)) * 100) : 0;
+          const deltaPctVsStartStr = `${deltaPctVsStart > 0 ? '+' : deltaPctVsStart < 0 ? '−' : ''}${Math.abs(deltaPctVsStart).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+
+          if (summaryBr) {
+            summaryBr.classList.remove('hidden');
+            const diffToneCls = deltaCt >= 0
+              ? 'border-emerald-500/40 bg-emerald-500/10 text-[#047857] dark:text-[#3AC792]'
+              : 'border-rose-500/40 bg-rose-500/10 text-[#DC2626] dark:text-[#FF593E]';
+            summaryBr.innerHTML = `
+              <div data-bridge-pill class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 px-3 py-2 flex flex-col justify-between">
+                <span data-bridge-label class="text-[10px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">CT Inicial (${bridge.label0})</span>
+                <span data-bridge-value class="font-mono text-xs sm:text-[13px] font-bold text-[#1D4ED8] dark:text-[#4183CA] mt-0.5">${currUnit} ${formatNumber(bridge.ctStart / 1e6)} M</span>
+              </div>
+              <div data-bridge-pill class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 px-3 py-2 flex flex-col justify-between">
+                <span data-bridge-label class="text-[10px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">CT Final (${bridge.label1})</span>
+                <span data-bridge-value class="font-mono text-xs sm:text-[13px] font-bold text-brand-red mt-0.5">${currUnit} ${formatNumber(bridge.ctEnd / 1e6)} M</span>
+              </div>
+              <div data-bridge-pill class="rounded-xl border ${diffToneCls} px-3 py-2 flex flex-col justify-between">
+                <span data-bridge-label class="text-[10px] uppercase tracking-wider font-semibold opacity-85">Diferencia CT (${bridge.label1} − ${bridge.label0})</span>
+                <span data-bridge-value class="font-mono text-xs sm:text-[13px] font-bold mt-0.5">${formatSignedMillions(deltaCt)} (${deltaPctVsStartStr})</span>
+              </div>
+            `;
+          }
+
+          const rawSignedFactors = [
+            bridge.primas,
+            -bridge.rentas,
+            -bridge.rescates,
+            bridge.finTc
           ];
+          const valsM = rawSignedFactors.map(v => v / 1e6);
+          const pctOfDeltaArr = rawSignedFactors.map(v => absDeltaCt > 1e-6 ? ((v / absDeltaCt) * 100) : 0);
+          const fmtSignedPct1 = (p, dec = 1) => {
+            const sign = p > 0.005 ? '+' : p < -0.005 ? '−' : '';
+            return `${sign}${Math.abs(p).toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec })}%`;
+          };
+
           const barColors = [
-            '#4183CA',
             '#3AC792',
             '#F8CC59',
             '#FF593E',
-            bridge.finTc >= 0 ? '#10B981' : '#EF4444',
-            '#E20039'
+            bridge.finTc >= 0 ? '#10B981' : '#EF4444'
           ];
+
+          const minBar = Math.min(0, ...valsM);
+          const maxBar = Math.max(0, ...valsM);
+          const barSpan = Math.max(1e-6, maxBar - minBar);
+          const ySuggestedMax = maxBar > 0 ? (maxBar + barSpan * 0.24) : (barSpan * 0.14);
+          const ySuggestedMin = minBar < 0 ? (minBar - barSpan * 0.24) : (-barSpan * 0.14);
+
+          const bridgePctPlugin = {
+            id: 'bridgePctLabels',
+            afterDatasetsDraw(chartInstance) {
+              const { ctx, chartArea, scales } = chartInstance;
+              if (!chartArea || !scales || !scales.y) return;
+              const liveCanvasEl = document.getElementById('chart-comp-bridge');
+              const darkCanvas = document.documentElement.classList.contains('dark') && (chartInstance.canvas === liveCanvasEl);
+
+              ctx.save();
+              // Línea base cero destacada
+              const yZero = scales.y.getPixelForValue(0);
+              if (yZero >= chartArea.top && yZero <= chartArea.bottom) {
+                ctx.beginPath();
+                ctx.moveTo(chartArea.left, yZero);
+                ctx.lineTo(chartArea.right, yZero);
+                ctx.lineWidth = 1.25;
+                ctx.strokeStyle = darkCanvas ? 'rgba(148, 163, 184, 0.45)' : 'rgba(71, 85, 105, 0.40)';
+                ctx.stroke();
+              }
+
+              const meta = chartInstance.getDatasetMeta(0);
+              if (!meta || !meta.data) { ctx.restore(); return; }
+
+              ctx.font = '700 11px Sora, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+
+              meta.data.forEach((barEl, idx) => {
+                const rawVal = valsM[idx] || 0;
+                const pctVal = pctOfDeltaArr[idx] || 0;
+                const labelTxt = absDeltaCt > 1e-6 ? fmtSignedPct1(pctVal, 1) : '0,0%';
+
+                const textW = ctx.measureText(labelTxt).width;
+                const padX = 7;
+                const pillW = textW + padX * 2;
+                const pillH = 19;
+                const xPos = barEl.x;
+                const isPos = rawVal >= 0;
+                const rawY = isPos ? (barEl.y - pillH / 2 - 5) : (barEl.y + pillH / 2 + 5);
+                const yPos = Math.max(chartArea.top + pillH / 2 + 1, Math.min(chartArea.bottom - pillH / 2 - 1, rawY));
+
+                const isPositiveContribution = pctVal >= 0;
+                const bgFill = darkCanvas
+                  ? (isPositiveContribution ? 'rgba(16, 185, 129, 0.18)' : 'rgba(244, 63, 94, 0.20)')
+                  : (isPositiveContribution ? 'rgba(16, 185, 129, 0.13)' : 'rgba(225, 29, 72, 0.12)');
+                const strokeCol = isPositiveContribution ? 'rgba(16, 185, 129, 0.55)' : 'rgba(239, 68, 68, 0.55)';
+                const txtCol = darkCanvas
+                  ? (isPositiveContribution ? '#6EE7B7' : '#FDA4AF')
+                  : (isPositiveContribution ? '#047857' : '#BE123C');
+
+                const rx = xPos - pillW / 2;
+                const ry = yPos - pillH / 2;
+                const rad = 6;
+                ctx.beginPath();
+                ctx.moveTo(rx + rad, ry);
+                ctx.lineTo(rx + pillW - rad, ry);
+                ctx.quadraticCurveTo(rx + pillW, ry, rx + pillW, ry + rad);
+                ctx.lineTo(rx + pillW, ry + pillH - rad);
+                ctx.quadraticCurveTo(rx + pillW, ry + pillH, rx + pillW - rad, ry + pillH);
+                ctx.lineTo(rx + rad, ry + pillH);
+                ctx.quadraticCurveTo(rx, ry + pillH, rx, ry + pillH - rad);
+                ctx.lineTo(rx, ry + rad);
+                ctx.quadraticCurveTo(rx, ry, rx + rad, ry);
+                ctx.closePath();
+                ctx.fillStyle = bgFill;
+                ctx.fill();
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = strokeCol;
+                ctx.stroke();
+
+                ctx.fillStyle = txtCol;
+                ctx.fillText(labelTxt, xPos, yPos + 0.5);
+              });
+
+              ctx.restore();
+            }
+          };
 
           window.chartCompBridge = new Chart(ctxBr, {
             type: 'bar',
             data: {
-              labels: [`CT ${bridge.label0}`, '+ Primas', '− Rentas', '− Rescates', '± Rend. Fin./TC', `CT ${bridge.label1}`],
+              labels: ['+ Primas', '− Rentas', '− Rescates', '± Rend. Fin./TC'],
               datasets: [{
-                label: `Componentes (${currUnit} Millones)`,
+                label: `Variación por Factor (${currUnit} Millones)`,
                 data: valsM,
                 backgroundColor: barColors,
-                borderRadius: 4
+                borderRadius: 5,
+                maxBarThickness: 68
               }]
             },
+            plugins: [bridgePctPlugin],
             options: {
               responsive: true,
               maintainAspectRatio: false,
+              layout: {
+                padding: { top: 14, bottom: 10 }
+              },
               plugins: {
                 legend: { display: false },
                 tooltip: {
                   callbacks: {
                     label: ctx => {
-                      const v = ctx.raw;
-                      const sign = (ctx.dataIndex > 0 && ctx.dataIndex < 5 && v > 0) ? '+' : '';
-                      return `${ctx.label}: ${sign}${currUnit} ${v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} M`;
+                      const v = ctx.raw || 0;
+                      const p = pctOfDeltaArr[ctx.dataIndex] || 0;
+                      const sign = v > 0 ? '+' : v < 0 ? '−' : '';
+                      const absV = Math.abs(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                      return `${ctx.label}: ${sign}${currUnit} ${absV} M (${fmtSignedPct1(p, 2)} de la diferencia)`;
                     }
                   }
                 }
               },
               scales: {
-                x: { grid: { display: false }, ticks: { color: isDark ? '#94A3B8' : '#475569', font: { family: 'Sora', size: 10 } } },
-                y: { grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' }, ticks: { color: isDark ? '#94A3B8' : '#475569', callback: v => `${currUnit} ${v.toLocaleString('es-AR')} M` } }
+                x: { grid: { display: false }, ticks: { color: isDark ? '#94A3B8' : '#475569', font: { family: 'Sora', size: 10.5, weight: '600' } } },
+                y: {
+                  suggestedMin: ySuggestedMin,
+                  suggestedMax: ySuggestedMax,
+                  grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' },
+                  ticks: { color: isDark ? '#94A3B8' : '#475569', callback: v => `${currUnit} ${v.toLocaleString('es-AR')} M` }
+                }
               }
             }
           });
 
           if (noteBr) {
             const flujoComercial = bridge.primas - bridge.rentas - bridge.rescates;
-            noteBr.textContent = `Variación total CT (${bridge.label0} → ${bridge.label1}): ${formatSignedMillions(bridge.ctEnd - bridge.ctStart)} = Flujo comercial neto (${formatSignedMillions(flujoComercial)}) + Efecto financiero y cambiario (${formatSignedMillions(bridge.finTc)}).`;
+            const pctComercial = absDeltaCt > 1e-6 ? ((flujoComercial / absDeltaCt) * 100) : 0;
+            const pctFinTc = absDeltaCt > 1e-6 ? ((bridge.finTc / absDeltaCt) * 100) : 0;
+            noteBr.textContent = `Diferencia neta CT: ${formatSignedMillions(deltaCt)} = Flujo comercial neto ${formatSignedMillions(flujoComercial)} (${fmtSignedPct1(pctComercial, 1)}) + Efecto financiero/TC ${formatSignedMillions(bridge.finTc)} (${fmtSignedPct1(pctFinTc, 1)}).`;
           }
         } else {
+          if (summaryBr) summaryBr.classList.add('hidden');
           if (tBr) tBr.textContent = `Comparativa de Compromiso Técnico por Etapa (${ptA.shortLabel} vs. ${ptB.shortLabel})`;
           if (sBr) sBr.textContent = `Ahorro (Activos), Rentas (Pasivos) y Total Consolidado`;
 
@@ -5262,6 +5393,7 @@
         });
 
         const baseOpts = cloneChartOptionsPreservingCallbacks(liveChart.config.options || {});
+        const basePad = (baseOpts.layout && baseOpts.layout.padding) || {};
         const opts = {
           ...baseOpts,
           responsive: false,
@@ -5269,7 +5401,12 @@
           animation: false,
           devicePixelRatio: 2,
           layout: {
-            padding: { top: 12, right: 22, bottom: 10, left: 12 }
+            padding: {
+              top: Math.max(12, Number(basePad.top) || 0),
+              right: Math.max(22, Number(basePad.right) || 0),
+              bottom: Math.max(10, Number(basePad.bottom) || 0),
+              left: Math.max(12, Number(basePad.left) || 0)
+            }
           },
           plugins: {
             ...(baseOpts.plugins || {}),
@@ -5332,11 +5469,13 @@
           }
         };
 
+        const customChartPlugins = Array.isArray(liveChart.config.plugins) ? liveChart.config.plugins : [];
+
         tempChart = new Chart(offCanvas.getContext('2d'), {
           type: chartType,
           data: { labels: clonedLabels, datasets: clonedDatasets },
           options: opts,
-          plugins: [whiteBgPlugin]
+          plugins: [whiteBgPlugin, ...customChartPlugins]
         });
 
         return offCanvas.toDataURL('image/png', 1.0);
@@ -5386,6 +5525,18 @@
             return (l && v) ? `${l}: ${v}` : '';
           }).filter(Boolean);
           if (parts.length > 0) notes.push(parts.join('  •  '));
+        }
+      }
+      if (canvasId === 'chart-comp-bridge') {
+        const bridgeSummary = document.getElementById('comp-bridge-summary');
+        if (bridgeSummary && bridgeSummary.offsetParent !== null && !bridgeSummary.classList.contains('hidden')) {
+          const pills = Array.from(bridgeSummary.querySelectorAll('[data-bridge-pill]'));
+          const parts = pills.map(p => {
+            const l = (p.querySelector('[data-bridge-label]')?.textContent || '').trim();
+            const v = (p.querySelector('[data-bridge-value]')?.textContent || '').trim();
+            return (l && v) ? `${l}: ${v}` : '';
+          }).filter(Boolean);
+          if (parts.length > 0) notes.unshift(parts.join('  •  '));
         }
       }
       return notes.join(' • ');
