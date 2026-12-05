@@ -1169,6 +1169,38 @@
 
       </div>
 
+      <!-- 3 Donuts de Composición por Segmento -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+        <!-- Donut 5: Compromisos Técnicos por Segmento -->
+        <div class="glass-card p-4 rounded-2xl space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+            <span>Compromisos Técnicos por Segmento</span>
+            <button type="button" onclick="captureChartById(this, 'pie-ct-seg', 'Composición de Compromisos Técnicos por Segmento')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
+          </div>
+          <div class="h-48 w-full"><canvas id="pie-ct-seg"></canvas></div>
+        </div>
+
+        <!-- Donut 6: Primas por Segmento -->
+        <div class="glass-card p-4 rounded-2xl space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+            <span>Primas por Segmento</span>
+            <button type="button" onclick="captureChartById(this, 'pie-primas-seg', 'Composición de Primas por Segmento')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
+          </div>
+          <div class="h-48 w-full"><canvas id="pie-primas-seg"></canvas></div>
+        </div>
+
+        <!-- Donut 7: Asegurados por Segmento -->
+        <div class="glass-card p-4 rounded-2xl space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+            <span>Asegurados por Segmento</span>
+            <button type="button" onclick="captureChartById(this, 'pie-aseg-seg', 'Composición de Asegurados por Segmento')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
+          </div>
+          <div class="h-48 w-full"><canvas id="pie-aseg-seg"></canvas></div>
+        </div>
+
+      </div>
+
       <!-- Gráficos de Análisis de Cartera -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         
@@ -1789,6 +1821,20 @@
       return res;
     }
 
+    function getSegmentMetricSeries(metricKey, segKey, applyIpc = false, targetIpcIdx = null) {
+      const res = new Array(N).fill(0);
+      if (!DB.cube) return res;
+
+      selectedProds.forEach(prod => {
+        const pSeries = getProductMetricSeries(metricKey, prod, [segKey], applyIpc, targetIpcIdx);
+        for (let i = 0; i < N; i++) {
+          res[i] += pSeries[i];
+        }
+      });
+
+      return res;
+    }
+
     // 4. FORMATEADORES Y UTILIDADES MATEMÁTICAS
     function formatNumber(num) {
       if (num === null || num === undefined || isNaN(num)) return '0';
@@ -1885,7 +1931,8 @@
       [window.chartCtMain, window.chartFlujosMain, window.chartAseguradosMain,
        window.chartRentas, window.chartRescates, window.chartCtAct, window.chartCtPas,
        window.chartFlujoNetoTab2, window.chartRatioRescates, window.chartMacroBenchmarks, window.chartMacroAccum,
-       window.piePrimasProd, window.pieRentasProd, window.pieCtEtapa, window.pieCtMoneda].forEach(chart => {
+       window.piePrimasProd, window.pieRentasProd, window.pieCtEtapa, window.pieCtMoneda,
+       window.pieCtSeg, window.piePrimasSeg, window.pieAsegSeg].forEach(chart => {
         if (!chart) return;
         if (chart.options.scales) {
           if (chart.options.scales.x) {
@@ -2882,6 +2929,161 @@
         });
       }
 
+      // ==========================================
+      // TAB 2 - DONUTS DE COMPOSICIÓN POR SEGMENTO (MULTISELECCIÓN)
+      // ==========================================
+      const segConfig = {
+        'negocio': { label: 'Negocio Propio', color: '#4183CA' },
+        'empleados': { label: 'Plan Empleados', color: '#3AC792' },
+        'vinculados': { label: 'Plan Vinculados', color: '#F8CC59' }
+      };
+
+      // 5. Donut Compromisos Técnicos por Segmento
+      const ctxPieCtSeg = document.getElementById('pie-ct-seg')?.getContext('2d');
+      if (ctxPieCtSeg) {
+        if (window.pieCtSeg) window.pieCtSeg.destroy();
+
+        const ctSegLabels = [];
+        const ctSegData = [];
+        const ctSegColors = [];
+        let totCtSeg = 0;
+
+        selectedSegs.forEach(seg => {
+          const s = getSegmentMetricSeries('ct', seg, ctIpcAdjusted, end);
+          const val = s[end] || 0;
+          ctSegLabels.push(segConfig[seg].label);
+          ctSegData.push(val / 1e6);
+          ctSegColors.push(segConfig[seg].color);
+          totCtSeg += val;
+        });
+
+        window.pieCtSeg = new Chart(ctxPieCtSeg, {
+          type: 'doughnut',
+          data: {
+            labels: ctSegLabels,
+            datasets: [{
+              data: ctSegData,
+              backgroundColor: ctSegColors,
+              borderColor: isDark ? '#161822' : '#FFFFFF',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { color: isDark ? '#94A3B8' : '#475569', font: { family: 'Sora', size: 10 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => {
+                    const val = ctx.raw;
+                    const pct = totCtSeg > 0 ? ((val * 1e6) / totCtSeg) * 100 : 0;
+                    return `${ctx.label}: ${currUnit} ${val.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} M (${pct.toFixed(1)}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // 6. Donut Primas por Segmento
+      const ctxPiePrimasSeg = document.getElementById('pie-primas-seg')?.getContext('2d');
+      if (ctxPiePrimasSeg) {
+        if (window.piePrimasSeg) window.piePrimasSeg.destroy();
+
+        const pSegLabels = [];
+        const pSegData = [];
+        const pSegColors = [];
+        let totPSeg = 0;
+
+        selectedSegs.forEach(seg => {
+          const s = getSegmentMetricSeries('primas', seg, flujosIpcAdjusted, end);
+          let sum = 0;
+          for (let i = start; i <= end; i++) sum += (s[i] || 0);
+          pSegLabels.push(segConfig[seg].label);
+          pSegData.push(sum / 1e6);
+          pSegColors.push(segConfig[seg].color);
+          totPSeg += sum;
+        });
+
+        window.piePrimasSeg = new Chart(ctxPiePrimasSeg, {
+          type: 'doughnut',
+          data: {
+            labels: pSegLabels,
+            datasets: [{
+              data: pSegData,
+              backgroundColor: pSegColors,
+              borderColor: isDark ? '#161822' : '#FFFFFF',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { color: isDark ? '#94A3B8' : '#475569', font: { family: 'Sora', size: 10 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => {
+                    const val = ctx.raw;
+                    const pct = totPSeg > 0 ? ((val * 1e6) / totPSeg) * 100 : 0;
+                    return `${ctx.label}: ${currUnit} ${val.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} M (${pct.toFixed(1)}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // 7. Donut Asegurados por Segmento
+      const ctxPieAsegSeg = document.getElementById('pie-aseg-seg')?.getContext('2d');
+      if (ctxPieAsegSeg) {
+        if (window.pieAsegSeg) window.pieAsegSeg.destroy();
+
+        const aSegLabels = [];
+        const aSegData = [];
+        const aSegColors = [];
+        let totASeg = 0;
+
+        selectedSegs.forEach(seg => {
+          const sAct = getSegmentMetricSeries('aseg_act', seg);
+          const sPas = getSegmentMetricSeries('aseg_pas', seg);
+          const val = (sAct[end] || 0) + (sPas[end] || 0);
+          aSegLabels.push(segConfig[seg].label);
+          aSegData.push(val);
+          aSegColors.push(segConfig[seg].color);
+          totASeg += val;
+        });
+
+        window.pieAsegSeg = new Chart(ctxPieAsegSeg, {
+          type: 'doughnut',
+          data: {
+            labels: aSegLabels,
+            datasets: [{
+              data: aSegData,
+              backgroundColor: aSegColors,
+              borderColor: isDark ? '#161822' : '#FFFFFF',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { color: isDark ? '#94A3B8' : '#475569', font: { family: 'Sora', size: 10 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => {
+                    const val = ctx.raw;
+                    const pct = totASeg > 0 ? (val / totASeg) * 100 : 0;
+                    return `${ctx.label}: ${formatNumber(val)} asegurados (${pct.toFixed(1)}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
       // ========================================================
       // TAB 2 - LOS 6 GRÁFICOS DE ANÁLISIS DE CARTERA (MULTISELECCIÓN)
       // ========================================================
@@ -3506,6 +3708,9 @@
       'pie-rentas-prod': () => window.pieRentasProd,
       'pie-ct-etapa': () => window.pieCtEtapa,
       'pie-ct-moneda': () => window.pieCtMoneda,
+      'pie-ct-seg': () => window.pieCtSeg,
+      'pie-primas-seg': () => window.piePrimasSeg,
+      'pie-aseg-seg': () => window.pieAsegSeg,
       'chart-rentas': () => window.chartRentas,
       'chart-rescates': () => window.chartRescates,
       'chart-ct-act': () => window.chartCtAct,
