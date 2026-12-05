@@ -1638,7 +1638,7 @@
               <button type="button" onclick="captureChartById(this, 'chart-comp-flujos', document.getElementById('title-comp-flujos')?.textContent || 'Comparativa de Flujos')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
             </div>
           </div>
-          <div class="h-64 w-full"><canvas id="chart-comp-flujos"></canvas></div>
+          <div class="h-72 w-full"><canvas id="chart-comp-flujos"></canvas></div>
         </div>
 
         <!-- Gráfico 2: Puente Actuarial de Cartera (CT A -> CT B) o Stocks por Etapa -->
@@ -1657,7 +1657,7 @@
             </div>
           </div>
           <div id="comp-bridge-summary" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
-          <div class="h-64 w-full"><canvas id="chart-comp-bridge"></canvas></div>
+          <div class="h-72 w-full"><canvas id="chart-comp-bridge"></canvas></div>
           <p id="note-comp-bridge" class="chart-note text-[10px] text-slate-500 dark:text-slate-400 font-mono leading-snug"></p>
         </div>
       </div>
@@ -4586,7 +4586,7 @@
               </div>
               <div data-bridge-pill class="rounded-xl border ${diffToneCls} px-3 py-2 flex flex-col justify-between">
                 <span data-bridge-label class="text-[10px] uppercase tracking-wider font-semibold opacity-85">Diferencia CT (${bridge.label1} − ${bridge.label0})</span>
-                <span data-bridge-value class="font-mono text-xs sm:text-[13px] font-bold mt-0.5">${formatSignedMillions(deltaCt)} (${deltaPctVsStartStr})</span>
+                <span data-bridge-value class="font-mono text-xs sm:text-[13px] font-bold mt-0.5">${formatSignedMillions(deltaCt).replace(/^-/, '−')} (${deltaPctVsStartStr})</span>
               </div>
             `;
           }
@@ -4614,8 +4614,8 @@
           const minBar = Math.min(0, ...valsM);
           const maxBar = Math.max(0, ...valsM);
           const barSpan = Math.max(1e-6, maxBar - minBar);
-          const ySuggestedMax = maxBar > 0 ? (maxBar + barSpan * 0.24) : (barSpan * 0.14);
-          const ySuggestedMin = minBar < 0 ? (minBar - barSpan * 0.24) : (-barSpan * 0.14);
+          const ySuggestedMax = maxBar > 0 ? (maxBar + barSpan * 0.34) : (barSpan * 0.22);
+          const ySuggestedMin = minBar < 0 ? (minBar - barSpan * 0.34) : (-barSpan * 0.22);
 
           const bridgePctPlugin = {
             id: 'bridgePctLabels',
@@ -4640,30 +4640,41 @@
               const meta = chartInstance.getDatasetMeta(0);
               if (!meta || !meta.data) { ctx.restore(); return; }
 
-              ctx.font = '700 11px Sora, sans-serif';
+              const slotW = (chartArea.right - chartArea.left) / Math.max(1, meta.data.length);
+              const compactFont = slotW < 108;
+              const fontAmt = compactFont ? '700 9px "JetBrains Mono", monospace' : '700 10px "JetBrains Mono", monospace';
+              const fontPct = compactFont ? '700 9.5px Sora, sans-serif' : '700 10.5px Sora, sans-serif';
+
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
 
               meta.data.forEach((barEl, idx) => {
+                const rawFull = rawSignedFactors[idx] || 0;
                 const rawVal = valsM[idx] || 0;
                 const pctVal = pctOfDeltaArr[idx] || 0;
-                const labelTxt = absDeltaCt > 1e-6 ? fmtSignedPct1(pctVal, 1) : '0,0%';
+                const amtTxt = formatSignedMillions(rawFull).replace(/^-/, '−');
+                const pctTxt = absDeltaCt > 1e-6 ? fmtSignedPct1(pctVal, 1) : '0,0%';
 
-                const textW = ctx.measureText(labelTxt).width;
-                const padX = 7;
-                const pillW = textW + padX * 2;
-                const pillH = 19;
+                ctx.font = fontAmt;
+                const wAmt = ctx.measureText(amtTxt).width;
+                ctx.font = fontPct;
+                const wPct = ctx.measureText(pctTxt).width;
+
+                const padX = compactFont ? 5 : 7;
+                const pillW = Math.min(slotW - 4, Math.max(wAmt, wPct) + padX * 2);
+                const pillH = compactFont ? 30 : 33;
                 const xPos = barEl.x;
                 const isPos = rawVal >= 0;
                 const rawY = isPos ? (barEl.y - pillH / 2 - 5) : (barEl.y + pillH / 2 + 5);
                 const yPos = Math.max(chartArea.top + pillH / 2 + 1, Math.min(chartArea.bottom - pillH / 2 - 1, rawY));
 
-                const isPositiveContribution = pctVal >= 0;
+                const isPositiveContribution = rawFull >= 0;
                 const bgFill = darkCanvas
                   ? (isPositiveContribution ? 'rgba(16, 185, 129, 0.18)' : 'rgba(244, 63, 94, 0.20)')
-                  : (isPositiveContribution ? 'rgba(16, 185, 129, 0.13)' : 'rgba(225, 29, 72, 0.12)');
+                  : (isPositiveContribution ? 'rgba(16, 185, 129, 0.12)' : 'rgba(225, 29, 72, 0.11)');
                 const strokeCol = isPositiveContribution ? 'rgba(16, 185, 129, 0.55)' : 'rgba(239, 68, 68, 0.55)';
-                const txtCol = darkCanvas
+                const amtCol = darkCanvas ? '#F8FAFC' : '#0F172A';
+                const pctCol = darkCanvas
                   ? (isPositiveContribution ? '#6EE7B7' : '#FDA4AF')
                   : (isPositiveContribution ? '#047857' : '#BE123C');
 
@@ -4687,8 +4698,14 @@
                 ctx.strokeStyle = strokeCol;
                 ctx.stroke();
 
-                ctx.fillStyle = txtCol;
-                ctx.fillText(labelTxt, xPos, yPos + 0.5);
+                const lineOffset = compactFont ? 6 : 6.8;
+                ctx.font = fontAmt;
+                ctx.fillStyle = amtCol;
+                ctx.fillText(amtTxt, xPos, yPos - lineOffset);
+
+                ctx.font = fontPct;
+                ctx.fillStyle = pctCol;
+                ctx.fillText(pctTxt, xPos, yPos + lineOffset + 0.5);
               });
 
               ctx.restore();
@@ -4712,7 +4729,7 @@
               responsive: true,
               maintainAspectRatio: false,
               layout: {
-                padding: { top: 14, bottom: 10 }
+                padding: { top: 18, bottom: 14 }
               },
               plugins: {
                 legend: { display: false },
