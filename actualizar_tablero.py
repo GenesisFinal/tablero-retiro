@@ -2,7 +2,7 @@
 """
 Script de Actualización y Validación Actuarial Automática
 Tablero de Control de Seguros de Retiro - La Segunda
-Dataset: 10-26 Nuevo Dataset Retiro - Oct 26.xlsx (Parser Dinámico y Resiliente)
+Dataset: 11-26 Nuevo Dataset Retiro - Nov 26.xlsx (Parser Dinámico y Resiliente)
 """
 
 import os, sys, json, re, glob, unicodedata, zipfile, datetime
@@ -20,9 +20,23 @@ except ImportError:
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Buscar el archivo más reciente de dataset
+# Buscar automáticamente el archivo más reciente de dataset (orden cronológico MM-YY + definitivo)
 def get_latest_dataset_path():
+    numbered = []
+    for path in glob.glob(os.path.join(BASE_DIR, "*Nuevo Dataset Retiro*.xlsx")):
+        bname = os.path.basename(path)
+        m = re.match(r'^(\d{2})-(\d{2})\s+Nuevo Dataset Retiro', bname, re.I)
+        if m:
+            mm = int(m.group(1))
+            yy = 2000 + int(m.group(2))
+            is_prov = 0 if 'provisorio' in bname.lower() else 1
+            numbered.append(((yy, mm, is_prov, os.path.getmtime(path)), path))
+    if numbered:
+        numbered.sort(key=lambda x: x[0], reverse=True)
+        return numbered[0][1]
+
     candidates = [
+        os.path.join(BASE_DIR, "11-26 Nuevo Dataset Retiro - Nov 26.xlsx"),
         os.path.join(BASE_DIR, "10-26 Nuevo Dataset Retiro - Oct 26.xlsx"),
         os.path.join(BASE_DIR, "09-26 Nuevo Dataset Retiro - Sep 26 (definitivo).xlsx"),
         os.path.join(BASE_DIR, "09-26 Nuevo Dataset Retiro - Sep 26 (provisorio).xlsx"),
@@ -36,26 +50,28 @@ def get_latest_dataset_path():
     found = glob.glob(os.path.join(BASE_DIR, "*Dataset Retiro*.xlsx"))
     if found:
         return max(found, key=os.path.getmtime)
-    return os.path.join(BASE_DIR, "10-26 Nuevo Dataset Retiro - Oct 26.xlsx")
+    return os.path.join(BASE_DIR, "11-26 Nuevo Dataset Retiro - Nov 26.xlsx")
 
 DATASET_PATH = get_latest_dataset_path()
 OUTPUT_JSON_PATH = os.path.join(BASE_DIR, "data_retiro.json")
 
-# Macro fallback series (Mar-23 to Oct-26, 44 periods)
+# Macro fallback series (Mar-23 to Nov-26, 45 periods)
+# TC Mayorista / BNA Divisa cierre mensual (30/11/2026 = $1.610,00; +4,95% vs 31/10/2026 = $1.534,00)
 MACRO_FX_FALLBACK = [
     209.01, 222.68, 239.85, 256.70, 275.25, 350.00, 349.95, 350.00, 360.50, 808.45, 
     826.40, 842.20, 858.00, 876.50, 895.50, 912.00, 932.00, 953.50, 970.50, 992.00, 
     1011.50, 1032.00, 1053.50, 1064.75, 1074.00, 1170.00, 1188.00, 1205.00, 1374.00, 1342.00, 
     1380.00, 1445.00, 1451.50, 1455.00, 1447.00, 1397.00, 1382.00, 1391.00, 1408.00, 1482.00, 
-    1485.00, 1508.50, 1531.00, 1534.00
+    1485.00, 1508.50, 1531.00, 1534.00, 1610.00
 ]
 
+# IPC mensual % (Oct-26 actualizado a dato oficial INDEC 2,20%; Nov-26 estimado REM-BCRA 1,80%)
 MACRO_IPC_FALLBACK = [
     7.68, 8.41, 7.78, 5.95, 6.34, 12.44, 12.75, 8.30, 12.81, 25.47, 
     20.61, 13.24, 11.01, 8.83, 4.18, 4.58, 4.03, 4.17, 3.47, 2.69, 
     2.43, 2.70, 2.21, 2.40, 3.73, 2.78, 1.50, 1.62, 1.90, 1.88, 
     2.08, 2.34, 2.47, 2.85, 2.88, 2.90, 3.38, 2.58, 2.15, 1.89, 
-    2.11, 1.70, 1.90, 1.80
+    2.11, 1.70, 1.90, 2.20, 1.80
 ]
 
 def normalize_text(t):
@@ -488,7 +504,7 @@ def main():
     cube = parsed["cube"]
 
     # Validación Actuarial Consolidada al último período
-    last_fx = fx[-1] if fx else 1534.00
+    last_fx = fx[-1] if fx else 1610.00
     last_idx = len(dates) - 1
     
     def calc_segment_total(seg):
@@ -516,13 +532,39 @@ def main():
 
     tables = compute_official_tables(dates, cube, fx, ipc)
 
+    month_names = {
+        '01': 'Enero', '02': 'Febrero', '03': 'Marzo', '04': 'Abril',
+        '05': 'Mayo', '06': 'Junio', '07': 'Julio', '08': 'Agosto',
+        '09': 'Septiembre', '10': 'Octubre', '11': 'Noviembre', '12': 'Diciembre'
+    }
+    month_abbr = {
+        '01': 'ene', '02': 'feb', '03': 'mar', '04': 'abr',
+        '05': 'may', '06': 'jun', '07': 'jul', '08': 'ago',
+        '09': 'sep', '10': 'oct', '11': 'nov', '12': 'dic'
+    }
+    def fmt_month_es(ym):
+        yy, mm = ym.split('-')
+        return f"{month_names.get(mm, mm)} {yy}"
+
+    n_periods = len(dates)
+    first_month_str = fmt_month_es(dates[0])
+    last_month_str = fmt_month_es(dates[-1])
+    l12m_start_str = fmt_month_es(dates[max(0, last_idx - 11)])
+    last_yy, last_mm = dates[-1].split('-')
+    version_slug = f"{month_abbr.get(last_mm, last_mm)}{last_yy[-2:]}"
+
+    ej_start_idx = dates.index('2026-07') if '2026-07' in dates else last_idx
+    ej_start_str = fmt_month_es(dates[ej_start_idx])
+    ej_count = last_idx - ej_start_idx + 1
+    ej_mes_word = "mes computado" if ej_count == 1 else "meses computados"
+
     final_payload = {
         "metadata": {
-            "version": "3.5.0-multidimensional-oct26",
+            "version": f"3.6.0-multidimensional-{version_slug}",
             "source": os.path.basename(dataset_file),
             "updated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "audit_status": "Validado Actuarialmente",
-            "periods_count": len(dates)
+            "periods_count": n_periods
         },
         "dates": dates,
         "macro": {
@@ -535,9 +577,9 @@ def main():
 
     with open(OUTPUT_JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(final_payload, f, ensure_ascii=False, indent=2)
-    print(f"OK: {OUTPUT_JSON_PATH} actualizado exitosamente con el cubo multidimensional.")
+    print(f"OK: {OUTPUT_JSON_PATH} actualizado exitosamente con el cubo multidimensional ({n_periods} períodos).")
 
-    # Embed data into index.html if needed
+    # Embed data and update dynamic period labels in index.html
     index_path = os.path.join(BASE_DIR, "index.html")
     if os.path.exists(index_path):
         with open(index_path, "r", encoding="utf-8") as f:
@@ -549,38 +591,62 @@ def main():
             pos_end = html.find(";\n    let DATES = ", pos_db)
             if pos_end != -1:
                 html = html[:pos_db + len(db_marker)] + json.dumps(final_payload, ensure_ascii=False) + html[pos_end:]
-                # Actualizar etiquetas de período y contadores en index.html
-                html = html.replace(
-                    '>Septiembre 2026</span>',
-                    '>Octubre 2026</span>'
-                ).replace(
-                    'Histórico Total (43 Meses)',
-                    'Histórico Total (44 Meses)'
-                ).replace(
-                    '(Octubre 2025 - Septiembre 2026)',
-                    '(Noviembre 2025 - Octubre 2026)'
-                ).replace(
-                    'Matriz Histórica de 43 Períodos Mensuales',
-                    'Matriz Histórica de 44 Períodos Mensuales'
-                ).replace(
-                    'Dataset oficial auditado al cierre Septiembre 2026',
-                    'Dataset oficial auditado al cierre Octubre 2026'
-                ).replace(
-                    '// 1. DATASET MAESTRO MULTIDIMENSIONAL (41 Meses)',
-                    '// 1. DATASET MAESTRO MULTIDIMENSIONAL (44 Meses)'
-                ).replace(
-                    "'12m': { label: 'Últimos 12 Meses (L12M)', subtitle: 'Octubre 2025 - Septiembre 2026', count: 12 },",
-                    "'12m': { label: 'Últimos 12 Meses (L12M)', subtitle: 'Noviembre 2025 - Octubre 2026', count: 12 },"
-                ).replace(
-                    "'2026-2027': { label: 'Ejercicio 2026/2027 (En curso)', subtitle: 'Julio 2026 - Septiembre 2026 (3 meses computados)', count: 3 },",
-                    "'2026-2027': { label: 'Ejercicio 2026/2027 (En curso)', subtitle: 'Julio 2026 - Octubre 2026 (4 meses computados)', count: 4 },"
-                ).replace(
-                    "subtitle: 'Marzo 2023 - Septiembre 2026 (43 meses)', count: 43",
-                    "subtitle: 'Marzo 2023 - Octubre 2026 (44 meses)', count: 44"
+
+                # Actualizar dinámicamente todas las etiquetas de período y contadores en index.html
+                html = re.sub(
+                    r'(font-mono font-semibold">)[A-Za-zÁÉÍÓÚáéíóú]+\s+20\d{2}(</span>)',
+                    rf'\g<1>{last_month_str}\g<2>',
+                    html
                 )
+                html = re.sub(
+                    r'Histórico Total \(\d+ Meses\)',
+                    f'Histórico Total ({n_periods} Meses)',
+                    html
+                )
+                html = re.sub(
+                    r'(<span id="status-ej-sub"[^>]*>)\([^)]+\)(</span>)',
+                    rf'\g<1>({l12m_start_str} - {last_month_str})\g<2>',
+                    html
+                )
+                html = re.sub(
+                    r'Matriz Histórica de \d+ Períodos Mensuales',
+                    f'Matriz Histórica de {n_periods} Períodos Mensuales',
+                    html
+                )
+                html = re.sub(
+                    r'Dataset oficial auditado al cierre [A-Za-zÁÉÍÓÚáéíóú]+\s+20\d{2}',
+                    f'Dataset oficial auditado al cierre {last_month_str}',
+                    html
+                )
+                html = re.sub(
+                    r'// 1\. DATASET MAESTRO MULTIDIMENSIONAL \(\d+ Meses\)',
+                    f'// 1. DATASET MAESTRO MULTIDIMENSIONAL ({n_periods} Meses)',
+                    html
+                )
+                html = re.sub(
+                    r"'12m':\s*\{\s*label:\s*'Últimos 12 Meses \(L12M\)',\s*subtitle:\s*'[^']+',\s*count:\s*12\s*\}",
+                    f"'12m': {{ label: 'Últimos 12 Meses (L12M)', subtitle: '{l12m_start_str} - {last_month_str}', count: 12 }}",
+                    html
+                )
+                html = re.sub(
+                    r"'2026-2027':\s*\{\s*label:\s*'Ejercicio 2026/2027 \(En curso\)',\s*subtitle:\s*'[^']+',\s*count:\s*\d+\s*\}",
+                    f"'2026-2027': {{ label: 'Ejercicio 2026/2027 (En curso)', subtitle: '{ej_start_str} - {last_month_str} ({ej_count} {ej_mes_word})', count: {ej_count} }}",
+                    html
+                )
+                html = re.sub(
+                    r"'all':\s*\{\s*label:\s*'Histórico Total \(\d+ Meses\)',\s*subtitle:\s*'[^']+',\s*count:\s*\d+\s*\}",
+                    f"'all': {{ label: 'Histórico Total ({n_periods} Meses)', subtitle: '{first_month_str} - {last_month_str} ({n_periods} meses)', count: {n_periods} }}",
+                    html
+                )
+                html = re.sub(
+                    r"coverSubtitle:\s*'La Segunda Seguros de Retiro S\.A\. • [A-Za-zÁÉÍÓÚáéíóú]+\s+20\d{2}'",
+                    f"coverSubtitle: 'La Segunda Seguros de Retiro S.A. • {last_month_str}'",
+                    html
+                )
+
                 with open(index_path, "w", encoding="utf-8") as f:
                     f.write(html)
-                print("OK: index.html actualizado con el nuevo dataset embebido y etiquetas Octubre 2026.")
+                print(f"OK: index.html actualizado con el nuevo dataset embebido y etiquetas {last_month_str} ({n_periods} meses).")
 
     # Despliegue si se pasa flag --deploy
     if "--deploy" in sys.argv:

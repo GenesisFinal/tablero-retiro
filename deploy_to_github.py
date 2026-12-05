@@ -121,8 +121,24 @@ def main():
         sys.exit(1)
     new_tree_sha = json.loads(t_text)["sha"]
 
-    # Crear un único commit atómico
-    commit_msg = "Feat: Incorpora Armador de Presentaciones Ejecutivas en PDF (Deck Builder 16:9)"
+    # Crear un único commit atómico con mensaje dinámico según data_retiro.json
+    commit_msg = "Feat: Actualización Tablero Retiro Noviembre 2026 (45 meses)"
+    try:
+        data_json_path = os.path.join(base_dir, "data_retiro.json")
+        if os.path.exists(data_json_path):
+            with open(data_json_path, "r", encoding="utf-8") as df:
+                dj = json.load(df)
+            d_list = dj.get("dates", [])
+            if d_list:
+                m_names = {
+                    "01": "Enero", "02": "Febrero", "03": "Marzo", "04": "Abril",
+                    "05": "Mayo", "06": "Junio", "07": "Julio", "08": "Agosto",
+                    "09": "Septiembre", "10": "Octubre", "11": "Noviembre", "12": "Diciembre"
+                }
+                yy, mm = d_list[-1].split("-")
+                commit_msg = f"Feat: Actualización Tablero Retiro {m_names.get(mm, mm)} {yy} ({len(d_list)} meses)"
+    except Exception:
+        pass
     nc_status, nc_text = http_request(
         "POST",
         f"https://api.github.com/repos/{full_repo}/git/commits",
