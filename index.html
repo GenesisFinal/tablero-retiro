@@ -1116,20 +1116,20 @@
         </div>
       </div>
 
-      <!-- BLOQUE 3: ASEGURADOS Y PÓLIZAS -->
+      <!-- BLOQUE 3: ASEGURADOS, CUENTAS ACTIVAS Y APORTE PROMEDIO -->
       <div class="space-y-3 pt-2">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-[#4183CA]"></span>
-            Asegurados y Cuentas Activas
+            Asegurados, Cuentas Activas y Aporte Promedio
           </h2>
-          <button type="button" onclick="captureKpiPanel(this, 'kpi-asegurados-grid', 'Asegurados y Cuentas Activas')" class="deck-panel-btn" title="Capturar las 3 tarjetas KPI de Asegurados">
+          <button type="button" onclick="captureKpiPanel(this, 'kpi-asegurados-grid', 'Asegurados, Cuentas Activas y Aporte Promedio')" class="deck-panel-btn" title="Capturar las 4 tarjetas KPI de Asegurados y Aporte Promedio">
             <span>+ Agregar panel KPI a presentación</span>
           </button>
         </div>
 
-        <!-- 3 Tarjetas Asegurados -->
-        <div id="kpi-asegurados-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- 4 Tarjetas Asegurados + Aporte Promedio Depurado -->
+        <div id="kpi-asegurados-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <!-- Poblado dinámicamente -->
         </div>
 
@@ -1145,6 +1145,32 @@
           <div class="h-64 w-full">
             <canvas id="chart-asegurados-main"></canvas>
           </div>
+        </div>
+
+        <!-- Gráfico de Evolución de Aporte Promedio Mensual por Asegurado Activo (Depurado de Pases a Pasividad) -->
+        <div class="glass-card p-4 rounded-2xl space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+              <i class="fas fa-hand-holding-usd text-[#10B981]"></i>
+              <span id="title-aporte-prom-text">Evolución de Aporte Promedio Mensual por Asegurado Activo (Últimos 12 Meses)</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="flex items-center gap-1 text-[11px]">
+                <span class="text-slate-400 mr-1">Ajuste IPC:</span>
+                <button id="btn-ap-ipc-nom" type="button" onclick="setAporteChartIpc(false)" class="btn-filter active px-2 py-0.5 rounded">Nominal</button>
+                <button id="btn-ap-ipc-real" type="button" onclick="setAporteChartIpc(true)" class="btn-filter px-2 py-0.5 rounded">Ajustado IPC</button>
+              </div>
+              <div class="flex items-center gap-1 text-[11px] border-l border-slate-200 dark:border-slate-800 pl-2">
+                <button id="btn-ap-view-dep" type="button" onclick="setAporteChartMode('depurado')" class="btn-filter active px-2 py-0.5 rounded" title="Primas de ahorro excluyendo primas únicas por pases a pasividad">Depurado (sin Pases)</button>
+                <button id="btn-ap-view-comp" type="button" onclick="setAporteChartMode('comparar')" class="btn-filter px-2 py-0.5 rounded" title="Superponer serie sin depurar para visualizar el efecto de los pases a pasividad">Comparar vs. Bruto</button>
+              </div>
+              <button type="button" onclick="captureChartById(this, 'chart-aporte-prom-main')" class="deck-add-btn" title="Agregar gráfico a presentación">+</button>
+            </div>
+          </div>
+          <div class="h-64 w-full">
+            <canvas id="chart-aporte-prom-main"></canvas>
+          </div>
+          <p id="note-aporte-prom" class="chart-note text-[11px] text-slate-500 dark:text-slate-400 font-mono leading-snug"></p>
         </div>
       </div>
 
@@ -1874,8 +1900,10 @@
     let selectedSegs = ['negocio', 'empleados', 'vinculados'];   // Selección múltiple de segmentos
     let ctIpcAdjusted = false;
     let flujosIpcAdjusted = false;
+    let aporteIpcAdjusted = false;
     let chartCtSeriesMode = 'both';
     let chartFlujosSeriesMode = 'all';
+    let chartAporteSeriesMode = 'depurado'; // 'depurado' | 'comparar'
     let currentMacroPeriodKey = '12m';
 
     // Máquina del Tiempo (afecta Pestañas 1 a 4; por defecto fija en el último cierre N - 1)
@@ -2243,6 +2271,116 @@
       return res;
     }
 
+    // Cálculo actuarial de Aporte Promedio Mensual por Asegurado Activo depurando primas únicas por Pases a Pasividad:
+    // 1) En celdas sin cartera de ahorro activa (cert_act = 0 y ct_activos = 0, ej. Retiro Individual / Plan Empleados),
+    //    el 100 % de las primas emitidas corresponde a traspasos de pases a pasividad hacia rentas vitalicias individuales -> se excluyen.
+    // 2) En Retiro Individual con cartera activa, si en un mes ingresa una prima única por renta inmediata / pase directo a pasividad
+    //    (pase > 0, pase <= primas, salto atípico de primas > 2x mes previo sin caída equivalente de CT Activos), se descuenta ese pase.
+    // 3) En Retiro Colectivo, la fila "Pase a Pasividad Colectiva" refleja transferencias internas de reserva (CT Activos -> CT Pasivos)
+    //    que no pasan por Primas Emitidas, por lo que sus primas ya representan aportes genuinos de ahorro.
+    function computeFilteredAportePromedioSeries(applyIpc = false, targetIpcIdx = null) {
+      const primasBrutas = new Array(N).fill(0);
+      const primasDepuradas = new Array(N).fill(0);
+      const pasesDepurados = new Array(N).fill(0);
+      const asegAportantes = new Array(N).fill(0);
+      const aporteDepurado = new Array(N).fill(0);
+      const aporteBruto = new Array(N).fill(0);
+
+      if (!DB.cube || N === 0) {
+        return { primasBrutas, primasDepuradas, pasesDepurados, asegAportantes, aporteDepurado, aporteBruto };
+      }
+
+      const usePesos = (currentCurrency === 'c' || currentCurrency === 'p');
+      const useUSD = (currentCurrency === 'c' || currentCurrency === 'd');
+      const pesificarUSD = (currentCurrency === 'c');
+      const effApplyIpc = applyIpc && currentCurrency !== 'd';
+      const targetIdx = (targetIpcIdx !== null && targetIpcIdx !== undefined) ? targetIpcIdx : getEffectiveEndIdx();
+
+      for (let i = 0; i < N; i++) {
+        let sumBruta = 0;
+        let sumDep = 0;
+        let sumAseg = 0;
+        const fx_i = FX[i] || 1.0;
+
+        selectedProds.forEach(rawProd => {
+          const prodKey = (rawProd === 'rvp' || rawProd === 'rvp_art')
+            ? 'rvp_art'
+            : (rawProd === 'ri' || rawProd === 'individual') ? 'individual' : 'colectivo';
+          const prodCube = DB.cube[prodKey];
+          if (!prodCube) return;
+
+          const effSegs = (prodKey === 'rvp_art')
+            ? selectedSegs.filter(s => s === 'negocio')
+            : selectedSegs;
+
+          effSegs.forEach(seg => {
+            const segCube = prodCube[seg];
+            if (!segCube) return;
+
+            [
+              { key: 'pesos', active: usePesos, mult: 1.0 },
+              { key: 'dolares', active: useUSD, mult: pesificarUSD ? fx_i : 1.0 }
+            ].forEach(({ key, active, mult }) => {
+              if (!active) return;
+              const node = segCube[key];
+              if (!node) return;
+
+              const pRaw = Number(node.primas?.[i]) || 0;
+              const ppRaw = Math.abs(Number(node.pase_pasividad?.[i]) || 0);
+              const caRaw = Number((node.cert_act || node.polizas_act || node.polizas || [])[i]) || 0;
+              const ctaRaw = Number(node.ct_activos?.[i]) || 0;
+
+              // Atribución bimonetaria de certificados activos cuando se filtra solo Pesos (ej. Colectivo / Vinculados)
+              let caEff = caRaw;
+              if (currentCurrency === 'p' && key === 'pesos' && caEff === 0 && (pRaw > 0 || ctaRaw > 0)) {
+                const dNode = segCube.dolares;
+                const dCa = Number((dNode?.cert_act || dNode?.polizas_act || [])[i]) || 0;
+                if (dCa > 0) caEff = dCa;
+              }
+
+              let pClean = pRaw;
+              if (caEff === 0 && ctaRaw === 0) {
+                pClean = 0;
+              } else if (prodKey === 'individual' && ppRaw > 0 && ppRaw <= pRaw && i > 0) {
+                const prevP = Number(node.primas?.[i - 1]) || 0;
+                const prevCta = Number(node.ct_activos?.[i - 1]) || 0;
+                const dCta = ctaRaw - prevCta;
+                if (prevP > 0 && pRaw > 2.0 * prevP && dCta > -0.25 * ppRaw) {
+                  pClean = Math.max(0, pRaw - ppRaw);
+                }
+              }
+
+              sumBruta += pRaw * mult;
+              sumDep += pClean * mult;
+              sumAseg += caEff;
+            });
+          });
+        });
+
+        if (effApplyIpc) {
+          const defl = getIpcDeflator(i, targetIdx);
+          sumBruta *= defl;
+          sumDep *= defl;
+        }
+
+        primasBrutas[i] = sumBruta;
+        primasDepuradas[i] = sumDep;
+        pasesDepurados[i] = Math.max(0, sumBruta - sumDep);
+        asegAportantes[i] = sumAseg;
+        aporteDepurado[i] = sumAseg > 0 ? (sumDep / sumAseg) : 0;
+        aporteBruto[i] = sumAseg > 0 ? (sumBruta / sumAseg) : 0;
+      }
+
+      return { primasBrutas, primasDepuradas, pasesDepurados, asegAportantes, aporteDepurado, aporteBruto };
+    }
+
+    function formatUnitCurrency(val) {
+      if (currentCurrency === 'd') {
+        return 'u$s ' + (Number(val) || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      return '$ ' + Math.round(Number(val) || 0).toLocaleString('es-AR');
+    }
+
     // 4. FORMATEADORES Y UTILIDADES MATEMÁTICAS
     function formatNumber(num) {
       if (num === null || num === undefined || isNaN(num)) return '0';
@@ -2346,7 +2484,7 @@
       const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
       const textColor = isDark ? '#94A3B8' : '#475569';
 
-      [window.chartCtMain, window.chartFlujosMain, window.chartAseguradosMain,
+      [window.chartCtMain, window.chartFlujosMain, window.chartAseguradosMain, window.chartAportePromMain,
        window.chartRentas, window.chartRescates, window.chartCtAct, window.chartCtPas,
        window.chartFlujoNetoTab2, window.chartRatioRescates, window.chartMacroBenchmarks, window.chartMacroAccum,
        window.chartCompFlujos, window.chartCompBridge,
@@ -2542,6 +2680,22 @@
         const b = document.getElementById('btn-fl-chart-' + m);
         if (b) b.classList.toggle('active', m === mode);
       });
+      renderAllChartsAndKPIs();
+    }
+
+    function setAporteChartIpc(adj) {
+      aporteIpcAdjusted = (currentCurrency === 'd') ? false : !!adj;
+      const bNom = document.getElementById('btn-ap-ipc-nom');
+      const bReal = document.getElementById('btn-ap-ipc-real');
+      if (bNom) bNom.classList.toggle('active', !aporteIpcAdjusted);
+      if (bReal) bReal.classList.toggle('active', aporteIpcAdjusted);
+      renderAllChartsAndKPIs();
+    }
+
+    function setAporteChartMode(mode) {
+      chartAporteSeriesMode = mode;
+      document.getElementById('btn-ap-view-dep')?.classList.toggle('active', mode === 'depurado');
+      document.getElementById('btn-ap-view-comp')?.classList.toggle('active', mode === 'comparar');
       renderAllChartsAndKPIs();
     }
 
@@ -3052,10 +3206,40 @@
         `;
       }
 
-      // 3. KPIs de Asegurados
+      // 3. KPIs de Asegurados + Aporte Promedio Depurado por Asegurado Activo
       const asegCurr = fullTotAsegurados[end] || 0;
       const asegPrevYear = (end >= 12) ? fullTotAsegurados[end - 12] : null;
       const asegPrevMonth = (end > 0) ? fullTotAsegurados[end - 1] : null;
+
+      const effAporteIpc = aporteIpcAdjusted && currentCurrency !== 'd';
+      const bApNom = document.getElementById('btn-ap-ipc-nom');
+      const bApReal = document.getElementById('btn-ap-ipc-real');
+      if (bApNom) bApNom.classList.toggle('active', !effAporteIpc);
+      if (bApReal) {
+        bApReal.classList.toggle('active', effAporteIpc);
+        bApReal.disabled = (currentCurrency === 'd');
+        bApReal.style.opacity = (currentCurrency === 'd') ? '0.45' : '1';
+      }
+
+      const aporteBundle = computeFilteredAportePromedioSeries(effAporteIpc, end);
+      const apCurr = aporteBundle.aporteDepurado[end] || 0;
+      const apPrevYear = (end >= 12 && aporteBundle.asegAportantes[end - 12] > 0) ? aporteBundle.aporteDepurado[end - 12] : null;
+      const hasActiveAportantes = (aporteBundle.asegAportantes[end] || 0) > 0;
+
+      let apPeriodSum = 0, apPeriodValidMonths = 0;
+      for (let i = start; i <= end; i++) {
+        if ((aporteBundle.asegAportantes[i] || 0) > 0) {
+          apPeriodSum += aporteBundle.aporteDepurado[i] || 0;
+          apPeriodValidMonths++;
+        }
+      }
+      const apPeriodAvg = apPeriodValidMonths > 0 ? (apPeriodSum / apPeriodValidMonths) : 0;
+
+      const apTitleElem = document.getElementById('title-aporte-prom-text');
+      if (apTitleElem) {
+        const ipcTag = effAporteIpc ? ` • Precios de ${formatYmEs(DATES[end], true)}` : '';
+        apTitleElem.textContent = `Evolución de Aporte Promedio Mensual por Asegurado Activo (${ejInfo.label}${ipcTag})`;
+      }
 
       const asegGrid = document.getElementById('kpi-asegurados-grid');
       if (asegGrid) {
@@ -3065,7 +3249,7 @@
               <span data-kpi-label>Total Pólizas & Certificados</span>
               <div class="flex items-center gap-1.5">
                 <span class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-[#3AC792] flex items-center justify-center text-[10px]"><i class="fas fa-users"></i></span>
-                <button type="button" onclick="captureSingleKpi(this, 'Asegurados y Cuentas Activas')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+                <button type="button" onclick="captureSingleKpi(this, 'Asegurados y Aporte Promedio')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
               </div>
             </div>
             <div data-kpi-value class="text-xl font-bold font-mono text-slate-900 dark:text-white">${formatNumber(asegCurr)}</div>
@@ -3080,7 +3264,7 @@
               <span data-kpi-label>Asegurados Activos (Ahorro)</span>
               <div class="flex items-center gap-1.5">
                 <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-950/60 text-[#4183CA] flex items-center justify-center text-[10px]"><i class="fas fa-user-shield"></i></span>
-                <button type="button" onclick="captureSingleKpi(this, 'Asegurados y Cuentas Activas')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+                <button type="button" onclick="captureSingleKpi(this, 'Asegurados y Aporte Promedio')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
               </div>
             </div>
             <div data-kpi-value class="text-xl font-bold font-mono text-[#1D4ED8] dark:text-[#4183CA]">${formatNumber(fullAsegAct[end] || 0)}</div>
@@ -3095,13 +3279,28 @@
               <span data-kpi-label>Beneficiarios Pasivos (Rentas)</span>
               <div class="flex items-center gap-1.5">
                 <span class="w-6 h-6 rounded-full bg-red-100 dark:bg-red-950/60 text-[#E20039] flex items-center justify-center text-[10px]"><i class="fas fa-user-check"></i></span>
-                <button type="button" onclick="captureSingleKpi(this, 'Asegurados y Cuentas Activas')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+                <button type="button" onclick="captureSingleKpi(this, 'Asegurados y Aporte Promedio')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
               </div>
             </div>
             <div data-kpi-value class="text-xl font-bold font-mono text-[#DC2626] dark:text-[#FF4C60]">${formatNumber(fullAsegPas[end] || 0)}</div>
             <div data-kpi-footer class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/40 text-slate-500">
               <span>Participación:</span>
               <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">${formatPercent(asegCurr > 0 ? (fullAsegPas[end] || 0) / asegCurr : 0)}</span>
+            </div>
+          </div>
+
+          <div data-kpi-card="1" data-kpi-accent="#10B981" data-kpi-tone="green" data-kpi-icon="fa-hand-holding-usd" class="glass-card p-4 rounded-2xl space-y-2 border-l-4 border-[#10B981]">
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <span data-kpi-label title="Primas de ahorro depuradas de pases a pasividad divididas por asegurados activos">${effAporteIpc ? 'Aporte Prom. / Activo (Real)' : 'Aporte Prom. / Activo'}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-[#10B981] flex items-center justify-center text-[10px]"><i class="fas fa-hand-holding-usd"></i></span>
+                <button type="button" onclick="captureSingleKpi(this, 'Asegurados y Aporte Promedio')" class="deck-add-btn deck-add-btn-sm" title="Agregar tarjeta KPI a presentación">+</button>
+              </div>
+            </div>
+            <div data-kpi-value class="text-xl font-bold font-mono text-[#047857] dark:text-[#3AC792]">${hasActiveAportantes ? formatUnitCurrency(apCurr) : 'Sin activos'}</div>
+            <div data-kpi-footer class="flex items-center justify-between gap-1 text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/40 text-slate-500">
+              <span class="truncate" title="Promedio mensual del período seleccionado (depurado de pases)">Prom.: <strong class="font-mono text-slate-700 dark:text-slate-200">${apPeriodValidMonths > 0 ? formatUnitCurrency(apPeriodAvg) : '—'}</strong></span>
+              <span>YoY: ${hasActiveAportantes ? formatVarBadge(apCurr, apPrevYear, effAporteIpc) : '<span class="text-slate-400">N/D</span>'}</span>
             </div>
           </div>
         `;
@@ -3112,12 +3311,12 @@
       const ctPasChartSeries = ctIpcAdjusted ? fullTotCtPasIpc : fullTotCtPasNom;
       const ctGlobalChartSeries = ctIpcAdjusted ? fullTotCtGlobalIpc : fullTotCtGlobalNom;
 
-      renderCharts(start, end, ctActChartSeries, ctPasChartSeries, ctGlobalChartSeries, activePrimas, activeRentas, activeRescates, fullAsegAct, fullAsegPas, fullTotAsegurados);
+      renderCharts(start, end, ctActChartSeries, ctPasChartSeries, ctGlobalChartSeries, activePrimas, activeRentas, activeRescates, fullAsegAct, fullAsegPas, fullTotAsegurados, aporteBundle, effAporteIpc);
       renderSeriesTable();
     }
 
     // 10. CONSTRUCCIÓN COMPLETA DE GRÁFICOS (TAB 1 Y TAB 2 CON MULTISELECCIÓN)
-    function renderCharts(start, end, ctAct, ctPas, ctGlobal, primas, rentas, rescates, asegAct, asegPas, asegTot) {
+    function renderCharts(start, end, ctAct, ctPas, ctGlobal, primas, rentas, rescates, asegAct, asegPas, asegTot, aporteBundle = null, effAporteIpc = false) {
       const isDark = document.documentElement.classList.contains('dark');
       const datesSlice = DATES.slice(start, end + 1);
       const currUnit = currentCurrency === 'd' ? 'u$s' : '$';
@@ -3257,6 +3456,130 @@
             }
           }
         });
+      }
+
+      // ==========================================
+      // TAB 1 - GRÁFICO 4: APORTE PROMEDIO MENSUAL POR ASEGURADO ACTIVO (DEPURADO DE PASES)
+      // ==========================================
+      const ctxAp = document.getElementById('chart-aporte-prom-main')?.getContext('2d');
+      const noteAp = document.getElementById('note-aporte-prom');
+      if (ctxAp && aporteBundle) {
+        if (window.chartAportePromMain) window.chartAportePromMain.destroy();
+        const depSlice = aporteBundle.aporteDepurado.slice(start, end + 1);
+        const bruSlice = aporteBundle.aporteBruto.slice(start, end + 1);
+        const asegSlice = aporteBundle.asegAportantes.slice(start, end + 1);
+
+        let sumDepAp = 0, validCnt = 0, sumPasesExcl = 0;
+        for (let i = start; i <= end; i++) {
+          sumPasesExcl += (aporteBundle.pasesDepurados[i] || 0);
+          if ((aporteBundle.asegAportantes[i] || 0) > 0) {
+            sumDepAp += (aporteBundle.aporteDepurado[i] || 0);
+            validCnt++;
+          }
+        }
+        const avgApSlice = validCnt > 0 ? (sumDepAp / validCnt) : 0;
+        const avgLineSlice = datesSlice.map((_, k) => (asegSlice[k] > 0 ? avgApSlice : null));
+
+        const apDatasets = [
+          {
+            type: 'bar',
+            label: 'Aporte Promedio Depurado (sin Pases)',
+            data: depSlice,
+            backgroundColor: 'rgba(16, 185, 129, 0.78)',
+            hoverBackgroundColor: '#10B981',
+            borderRadius: 4,
+            order: 2
+          },
+          {
+            type: 'line',
+            label: `Promedio del Período (${formatUnitCurrency(avgApSlice)})`,
+            data: avgLineSlice,
+            borderColor: '#F59E0B',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 0,
+            fill: false,
+            order: 1
+          }
+        ];
+
+        if (chartAporteSeriesMode === 'comparar') {
+          apDatasets.push({
+            type: 'line',
+            label: 'Sin Depurar (con Pases a Pasividad)',
+            data: bruSlice,
+            borderColor: '#9333EA',
+            backgroundColor: 'rgba(147, 51, 234, 0.12)',
+            borderWidth: 2,
+            borderDash: [3, 3],
+            pointRadius: 3.5,
+            pointBackgroundColor: '#9333EA',
+            tension: 0.2,
+            fill: false,
+            order: 0
+          });
+        }
+
+        const isUsd = (currentCurrency === 'd');
+        window.chartAportePromMain = new Chart(ctxAp, {
+          type: 'bar',
+          data: {
+            labels: datesSlice,
+            datasets: apDatasets
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', labels: { color: isDark ? '#94A3B8' : '#475569', font: { family: 'Sora', size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => {
+                    const v = ctx.raw;
+                    if (v === null || v === undefined) return '';
+                    return `${ctx.dataset.label}: ${formatUnitCurrency(v)}`;
+                  },
+                  afterBody: items => {
+                    if (!items || items.length === 0) return '';
+                    const k = items[0].dataIndex;
+                    const idxGlobal = start + k;
+                    const actCount = aporteBundle.asegAportantes[idxGlobal] || 0;
+                    const paseEx = aporteBundle.pasesDepurados[idxGlobal] || 0;
+                    const lines = [`Asegurados activos computados: ${formatNumber(actCount)}`];
+                    if (paseEx > 1) {
+                      lines.push(`Pases a pasividad depurados en el mes: ${formatInMillions(paseEx)}`);
+                    }
+                    return lines;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' }, ticks: { color: isDark ? '#94A3B8' : '#475569' } },
+              y: {
+                beginAtZero: true,
+                grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' },
+                ticks: {
+                  color: isDark ? '#94A3B8' : '#475569',
+                  callback: v => isUsd
+                    ? `u$s ${Number(v).toLocaleString('es-AR', { maximumFractionDigits: 0 })}`
+                    : `$ ${Math.round(Number(v)).toLocaleString('es-AR')}`
+                }
+              }
+            }
+          }
+        });
+
+        if (noteAp) {
+          const lastLabel = formatYmEs(DATES[end], true);
+          const lastValStr = (aporteBundle.asegAportantes[end] || 0) > 0 ? formatUnitCurrency(aporteBundle.aporteDepurado[end]) : 'Sin activos';
+          const avgStr = validCnt > 0 ? formatUnitCurrency(avgApSlice) : '—';
+          const paseMsg = sumPasesExcl > 1
+            ? `Primas únicas por pases a pasividad depuradas en el período: ${formatInMillions(sumPasesExcl)}.`
+            : `Sin impacto de primas por pases a pasividad en el período y filtro seleccionados.`;
+          noteAp.textContent = `Cierre ${lastLabel}: ${lastValStr} por asegurado activo • Promedio mensual del período: ${avgStr} • ${paseMsg}`;
+        }
       }
 
       // ==========================================
@@ -5149,6 +5472,7 @@
       'chart-ct-main': () => window.chartCtMain,
       'chart-flujos-main': () => window.chartFlujosMain,
       'chart-asegurados-main': () => window.chartAseguradosMain,
+      'chart-aporte-prom-main': () => window.chartAportePromMain,
       'pie-primas-prod': () => window.piePrimasProd,
       'pie-rentas-prod': () => window.pieRentasProd,
       'pie-ct-etapa': () => window.pieCtEtapa,
@@ -5657,6 +5981,8 @@
       if (!slideTitle) {
         if (canvasId === 'chart-ct-main') {
           slideTitle = (document.getElementById('title-ct-main-text')?.textContent || '').trim();
+        } else if (canvasId === 'chart-aporte-prom-main') {
+          slideTitle = (document.getElementById('title-aporte-prom-text')?.textContent || '').trim();
         }
         if (!slideTitle) {
           const card = canvasEl.closest('.glass-card');
