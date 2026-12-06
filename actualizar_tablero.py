@@ -403,6 +403,63 @@ def load_and_parse_multidimensional_dataset(file_path):
         }
     }
 
+    # 3.5. Enriquecer el Cubo con el desglose actuarial de Pases a Pasividad:
+    #      - primas_pase: primas emitidas no genuinas generadas por rescate de Colectivo -> pase a Individual
+    #      - rescates_pase: rescates de Colectivo que pasan a pasividad como Individual (Fila "Pase a Pasividad Individual")
+    #      - pase_interno: pases a pasividad dentro de la misma póliza/producto (sin generar prima ni rescate)
+    for prod_k in ("individual", "colectivo", "rvp_art"):
+        for seg_k in ("negocio", "empleados", "vinculados"):
+            for cur_k in ("pesos", "dolares"):
+                node = cube[prod_k][seg_k][cur_k]
+                curr_token = "pesos" if cur_k == "pesos" else "dolar"
+                r_pase_ind = find_series("colectivo", "pase a pasividad individual", seg_k, curr_token) if prod_k == "colectivo" else [0.0] * N
+                primas_pase = [0.0] * N
+                rescates_pase = [0.0] * N
+                pase_interno = [0.0] * N
+
+                for i in range(N):
+                    p_val = float(node["primas"][i] or 0.0)
+                    rc_abs = abs(float(node["rescates"][i] or 0.0))
+                    pp_abs = abs(float(node["pase_pasividad"][i] or 0.0))
+                    ca_val = float(node["cert_act"][i] or 0.0)
+                    cta_val = float(node["ct_activos"][i] or 0.0)
+
+                    # 1) Primas no genuinas por pase a pasividad hacia Individual
+                    if prod_k == "individual":
+                        if ca_val == 0.0 and cta_val == 0.0:
+                            primas_pase[i] = max(0.0, p_val)
+                        elif pp_abs > 0.0 and pp_abs <= p_val and i > 0:
+                            prev_p = float(node["primas"][i - 1] or 0.0)
+                            prev_cta = float(node["ct_activos"][i - 1] or 0.0)
+                            d_cta = cta_val - prev_cta
+                            if prev_p > 0.0 and p_val > 2.0 * prev_p and d_cta > -0.25 * pp_abs:
+                                primas_pase[i] = pp_abs
+
+                    # 2) Rescates de Colectivo por pase a pasividad hacia Individual (Fila 110)
+                    if prod_k == "colectivo":
+                        rescates_pase[i] = min(rc_abs, abs(float(r_pase_ind[i] or 0.0)))
+
+                    # 3) Pases internos dentro de la misma póliza/producto (sin nueva prima)
+                    if prod_k == "colectivo":
+                        pase_interno[i] = pp_abs
+                    elif prod_k == "individual":
+                        if ca_val == 0.0 and cta_val == 0.0:
+                            pase_interno[i] = 0.0
+                        else:
+                            # Si en el mismo mes Empleados registró prima por pase con fila de pase en 0 y Negocio absorbió ese importe exacto (ej. 2023-06)
+                            emp_node = cube["individual"]["empleados"][cur_k]
+                            emp_pr = float(emp_node["primas"][i] or 0.0)
+                            emp_pp = abs(float(emp_node["pase_pasividad"][i] or 0.0))
+                            if seg_k == "negocio" and emp_pr > 0.0 and emp_pp == 0.0 and abs(pp_abs - emp_pr) < 1.0:
+                                pase_interno[i] = 0.0
+                            else:
+                                pase_interno[i] = max(0.0, pp_abs - primas_pase[i])
+
+                node["rescates_pase_ind"] = r_pase_ind
+                node["primas_pase"] = primas_pase
+                node["rescates_pase"] = rescates_pase
+                node["pase_interno"] = pase_interno
+
     # Macro data
     fx_series = MACRO_FX_FALLBACK[-N:] if len(MACRO_FX_FALLBACK) >= N else MACRO_FX_FALLBACK + [MACRO_FX_FALLBACK[-1]]*(N - len(MACRO_FX_FALLBACK))
     ipc_monthly = MACRO_IPC_FALLBACK[-N:] if len(MACRO_IPC_FALLBACK) >= N else MACRO_IPC_FALLBACK + [MACRO_IPC_FALLBACK[-1]]*(N - len(MACRO_IPC_FALLBACK))
