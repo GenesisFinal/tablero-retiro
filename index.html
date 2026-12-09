@@ -539,6 +539,105 @@
       border-radius: 6px;
     }
 
+    /* GRILLA MULTI-GRÁFICO EN SLIDE (1x2 LADO A LADO Y 2x2 CUADRÍCULA) */
+    .deck-chart-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+      width: 100%;
+      display: grid;
+      gap: 3.5mm;
+      background: #ffffff !important;
+      overflow: hidden;
+    }
+    .deck-chart-grid.chart-layout-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .deck-chart-grid.chart-layout-3,
+    .deck-chart-grid.chart-layout-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+    .deck-chart-grid.chart-layout-3 > .deck-chart-cell:nth-child(3) {
+      grid-column: 1 / -1;
+      width: calc(50% - 1.75mm);
+      justify-self: center;
+    }
+    .deck-chart-cell {
+      min-height: 0;
+      min-width: 0;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff !important;
+      border: 1.2px solid #dfe1e8 !important;
+      border-radius: 8px;
+      padding: 2.2mm 3mm;
+      box-sizing: border-box;
+    }
+    .deck-chart-cell-hdr {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 2mm;
+      border-bottom: 1px solid #eef0f4;
+      padding-bottom: 1.2mm;
+      margin-bottom: 1.5mm;
+      min-width: 0;
+    }
+    .deck-chart-cell-accent {
+      width: 3px;
+      height: 11px;
+      border-radius: 2px;
+      background: #e20039 !important;
+      flex-shrink: 0;
+    }
+    .deck-chart-cell-title {
+      margin: 0;
+      font-family: 'Sora', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 8.6pt;
+      font-weight: 700;
+      color: #30302d !important;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .deck-chart-grid.chart-layout-2 .deck-chart-cell-title {
+      font-size: 9.6pt;
+    }
+    .deck-chart-cell-img-wrap {
+      position: relative;
+      flex: 1 1 0%;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+    .deck-chart-cell-img-wrap img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .deck-chart-cell-note {
+      flex-shrink: 0;
+      margin-top: 1.2mm;
+      font-size: 6.5pt;
+      line-height: 1.25;
+      padding: 2px 6px;
+      background: #eef4fb !important;
+      border: 1px solid #b6d0ee !important;
+      color: #1f4a7c !important;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* TARJETAS KPI EN SLIDE (MÁX 4 POR SLIDE: 1x1, 1x2 AMPLIADA, 2x2) */
     .deck-kpi-stage {
       display: grid;
@@ -1813,12 +1912,26 @@
         </div>
       </div>
 
-      <!-- Opción de agrupación automática de KPIs sueltos consecutivos -->
-      <div class="rounded-xl border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2 bg-white dark:bg-slate-900/30">
-        <label class="flex items-center gap-2 cursor-pointer select-none text-xs text-slate-700 dark:text-slate-300">
-          <input id="deck-group-kpis-toggle" type="checkbox" checked onchange="toggleDeckGroupKpis(this.checked)" class="w-4 h-4 accent-[#E20039] rounded cursor-pointer">
-          <span>Agrupar tarjetas KPI sueltas consecutivas <span class="text-[10px] text-slate-400 font-mono">(máx. 4/slide)</span></span>
-        </label>
+      <!-- Opciones globales de agrupación automática (KPIs y Gráficos) -->
+      <div class="rounded-xl border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 space-y-2.5 bg-white dark:bg-slate-900/30">
+        <div class="flex items-center justify-between gap-2">
+          <label class="flex items-center gap-2 cursor-pointer select-none text-xs text-slate-700 dark:text-slate-300">
+            <input id="deck-group-kpis-toggle" type="checkbox" checked onchange="toggleDeckGroupKpis(this.checked)" class="w-4 h-4 accent-[#E20039] rounded cursor-pointer">
+            <span>Agrupar tarjetas KPI sueltas consecutivas <span class="text-[10px] text-slate-400 font-mono">(máx. 4/slide)</span></span>
+          </label>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+            <i class="fas fa-table-cells-large text-brand-red text-[11px]"></i>
+            <span>Gráficos consecutivos por slide</span>
+          </span>
+          <div class="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-100/80 dark:bg-slate-800/80" role="group" aria-label="Gráficos por diapositiva">
+            <button id="btn-deck-charts-1" type="button" onclick="setDeckChartsPerSlide(1)" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer">1 / slide</button>
+            <button id="btn-deck-charts-2" type="button" onclick="setDeckChartsPerSlide(2)" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer">2 / slide</button>
+            <button id="btn-deck-charts-4" type="button" onclick="setDeckChartsPerSlide(4)" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer">4 / slide</button>
+          </div>
+        </div>
       </div>
 
       <!-- Lista numerada de elementos capturados con miniaturas -->
@@ -5614,6 +5727,7 @@
       coverTitle: 'Informe Actuarial y Financiero Ejecutivo',
       coverSubtitle: 'La Segunda Seguros de Retiro S.A. • Noviembre 2026',
       groupConsecutiveKpis: true,
+      chartsPerSlide: 1,
       items: []
     };
 
@@ -5678,6 +5792,7 @@
             if (!isOldAutoSub) deckState.coverSubtitle = parsed.coverSubtitle;
           }
           if (typeof parsed.groupConsecutiveKpis === 'boolean') deckState.groupConsecutiveKpis = parsed.groupConsecutiveKpis;
+          if ([1, 2, 4].includes(Number(parsed.chartsPerSlide))) deckState.chartsPerSlide = Number(parsed.chartsPerSlide);
           if (Array.isArray(parsed.items)) deckState.items = parsed.items;
         }
       } catch (e) {
@@ -6176,6 +6291,9 @@
         type: 'chart',
         title: slideTitle,
         titleEdited: false,
+        groupTitle: '',
+        chartGroupMax: null,
+        breakBefore: false,
         note: '',
         chartNotes: chartNotes,
         sourceFooter: isMacro
@@ -6233,6 +6351,9 @@
           type: 'chart',
           title: 'Inflación Mensual (IPC) vs. Variación TC BNA (%)',
           titleEdited: false,
+          groupTitle: '',
+          chartGroupMax: null,
+          breakBefore: false,
           note: '',
           chartNotes: chartNotes,
           sourceFooter: BENCHMARK_SOURCE_FOOTER,
@@ -6618,18 +6739,95 @@
           continue;
         }
 
-        // Caso C: Gráfico (2x PNG + notas visibles)
+        // Caso C: Gráfico(s) (1 por slide a pantalla completa, o agrupados de a 2 [1x2] o 4 [2x2] por slide)
         if (item.type === 'chart') {
+          const prevChartRoom = (i > 0 && items[i - 1].type === 'chart')
+            ? !!(itemSlideRanges[items[i - 1].uid] && itemSlideRanges[items[i - 1].uid].slideHasRoom)
+            : false;
+
+          const globalCap = [1, 2, 4].includes(Number(deckState.chartsPerSlide)) ? Number(deckState.chartsPerSlide) : 1;
+          const headOverride = [1, 2, 4].includes(Number(item.chartGroupMax)) ? Number(item.chartGroupMax) : null;
+          const slideCap = headOverride || globalCap;
+
+          const chunkItems = [item];
+          while (
+            chunkItems.length < slideCap &&
+            i + 1 < items.length &&
+            items[i + 1].type === 'chart' &&
+            !items[i + 1].breakBefore &&
+            ![1, 2, 4].includes(Number(items[i + 1].chartGroupMax))
+          ) {
+            chunkItems.push(items[i + 1]);
+            i++;
+          }
+
           const slideNum = slides.length + 1;
-          slides.push({
-            kind: 'chart',
-            title: (item.title || '').trim() || 'Gráfico Ejecutivo',
-            imageDataUrl: item.imageDataUrl,
-            chartNotes: (item.chartNotes || '').trim(),
-            note: (item.note || '').trim(),
-            sourceFooter: item.sourceFooter || DEFAULT_SOURCE_FOOTER
+          const headIdx1 = items.indexOf(item) + 1;
+          const slideHasRoom = chunkItems.length < slideCap;
+
+          if (chunkItems.length === 1) {
+            slides.push({
+              kind: 'chart',
+              title: (item.title || '').trim() || 'Gráfico Ejecutivo',
+              imageDataUrl: item.imageDataUrl,
+              chartNotes: (item.chartNotes || '').trim(),
+              note: (item.note || '').trim(),
+              sourceFooter: item.sourceFooter || DEFAULT_SOURCE_FOOTER
+            });
+          } else {
+            const customGrpTitle = (item.groupTitle || '').trim();
+            let autoGrpTitle = 'Análisis Gráfico Comparativo';
+            if (chunkItems.length === 2) {
+              const t1 = (chunkItems[0].title || '').trim();
+              const t2 = (chunkItems[1].title || '').trim();
+              if (t1 && t2 && (t1.length + t2.length) <= 72) {
+                autoGrpTitle = `${t1} · ${t2}`;
+              }
+            }
+            const resolvedSlideTitle = customGrpTitle || autoGrpTitle;
+
+            const combinedNotes = chunkItems
+              .map(it => (it.note || '').trim())
+              .filter(Boolean)
+              .join(' • ');
+
+            const footers = Array.from(new Set(chunkItems.map(it => it.sourceFooter || DEFAULT_SOURCE_FOOTER)));
+            const resolvedFooter = footers.length > 1
+              ? 'La Segunda Seguros de Retiro S.A. · Tablero Actuarial y Financiero (Fuente: SSN / FACPCE / BNA)'
+              : footers[0];
+
+            slides.push({
+              kind: 'chart-grid',
+              title: resolvedSlideTitle,
+              autoGroupTitle: autoGrpTitle,
+              charts: chunkItems.map(cit => ({
+                title: (cit.title || '').trim() || 'Gráfico Ejecutivo',
+                imageDataUrl: cit.imageDataUrl,
+                chartNotes: (cit.chartNotes || '').trim()
+              })),
+              note: combinedNotes,
+              sourceFooter: resolvedFooter
+            });
+          }
+
+          const autoTitleForMeta = chunkItems.length > 1
+            ? (slides[slides.length - 1].autoGroupTitle || 'Análisis Gráfico Comparativo')
+            : '';
+
+          chunkItems.forEach((cit, idxInChunk) => {
+            itemSlideRanges[cit.uid] = {
+              startSlide: slideNum,
+              endSlide: slideNum,
+              isGroupedFollower: idxInChunk > 0,
+              headIndex: headIdx1,
+              groupSize: chunkItems.length,
+              slideCap,
+              slideHasRoom,
+              canJoinPrevSlide: idxInChunk === 0 ? prevChartRoom : false,
+              autoGroupTitle: autoTitleForMeta
+            };
           });
-          itemSlideRanges[item.uid] = { startSlide: slideNum, endSlide: slideNum };
+
           i++;
           continue;
         }
@@ -6711,6 +6909,26 @@
           <div class="deck-chart-stage">
             <img src="${slide.imageDataUrl}" alt="${escapeHtml(slide.title)}" />
             ${slide.chartNotes ? `<div class="deck-slide-notes"><div class="chart-info-note">${escapeHtml(slide.chartNotes)}</div></div>` : ''}
+          </div>
+        `;
+      } else if (slide.kind === 'chart-grid') {
+        const charts = slide.charts || [];
+        const layoutClass = `chart-layout-${Math.min(4, Math.max(2, charts.length))}`;
+        const cellsHtml = charts.map(ch => `
+          <div class="deck-chart-cell">
+            <div class="deck-chart-cell-hdr">
+              <span class="deck-chart-cell-accent"></span>
+              <h3 class="deck-chart-cell-title">${escapeHtml(ch.title)}</h3>
+            </div>
+            <div class="deck-chart-cell-img-wrap">
+              <img src="${ch.imageDataUrl}" alt="${escapeHtml(ch.title)}" />
+            </div>
+            ${ch.chartNotes ? `<div class="deck-chart-cell-note">${escapeHtml(ch.chartNotes)}</div>` : ''}
+          </div>
+        `).join('');
+        bodyStageHtml = `
+          <div class="deck-chart-grid ${layoutClass}">
+            ${cellsHtml}
           </div>
         `;
       } else if (slide.kind === 'table') {
@@ -6822,6 +7040,17 @@
       if (covSubInput && document.activeElement !== covSubInput) covSubInput.value = deckState.coverSubtitle || '';
       if (grpToggle) grpToggle.checked = !!deckState.groupConsecutiveKpis;
 
+      const activeChartsPerSlide = [1, 2, 4].includes(Number(deckState.chartsPerSlide)) ? Number(deckState.chartsPerSlide) : 1;
+      [1, 2, 4].forEach(n => {
+        const btn = document.getElementById(`btn-deck-charts-${n}`);
+        if (!btn) return;
+        if (n === activeChartsPerSlide) {
+          btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer bg-brand-red text-white shadow-sm';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700/70';
+        }
+      });
+
       renderCoverMiniPreview();
 
       const itemCount = deckState.items.length;
@@ -6874,7 +7103,13 @@
           : '';
 
         const prevIsKpi = idx > 0 && deckState.items[idx - 1].type === 'kpi';
-        const showBreakToggle = item.type === 'kpi' && deckState.groupConsecutiveKpis && prevIsKpi;
+        const showKpiBreakToggle = item.type === 'kpi' && deckState.groupConsecutiveKpis && prevIsKpi;
+        const isChart = item.type === 'chart';
+        const showBreakToggle = showKpiBreakToggle || (isChart && idx > 0 && deckState.items[idx - 1].type === 'chart');
+        const canRejoinPrev = (showKpiBreakToggle && item.breakBefore) || (isChart && range && range.canJoinPrevSlide);
+        const isMultiChartHead = isChart && range && !range.isGroupedFollower && (range.groupSize || 1) > 1;
+        const isGroupedChartCell = isChart && range && (range.groupSize || 1) > 1;
+        const curChartMax = [1, 2, 4].includes(Number(item.chartGroupMax)) ? Number(item.chartGroupMax) : 0;
 
         return `
           <div class="deck-drawer-item rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3 space-y-2.5 shadow-sm"
@@ -6905,15 +7140,39 @@
 
             ${range && range.isGroupedFollower ? `
               <div class="text-[10px] text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900/50 rounded-lg px-2.5 py-1 flex items-center justify-between gap-2">
-                <span><i class="fas fa-object-group mr-1"></i>Agrupado en ${escapeHtml(slideTag)} junto con #${range.headIndex}</span>
-                ${showBreakToggle ? `<button type="button" onclick="toggleKpiBreakBefore(${idx})" class="underline font-semibold cursor-pointer">Separar slide</button>` : ''}
+                <span><i class="fas fa-object-group mr-1"></i>Agrupado en ${escapeHtml(slideTag)} junto con #${range.headIndex}${isChart && range.groupSize ? ` (${range.groupSize} gráficos)` : ''}</span>
+                ${showBreakToggle ? `<button type="button" onclick="toggleItemBreakBefore(${idx})" class="underline font-semibold cursor-pointer">Separar slide</button>` : ''}
               </div>
-            ` : (showBreakToggle && item.breakBefore ? `
+            ` : (canRejoinPrev ? `
               <div class="text-[10px] text-slate-500 dark:text-slate-400 flex items-center justify-between px-1">
-                <span>Inicia nueva diapositiva KPI</span>
-                <button type="button" onclick="toggleKpiBreakBefore(${idx})" class="text-brand-blue underline cursor-pointer">Agrupar con anterior</button>
+                <span>Inicia nueva diapositiva${isChart ? ' de gráficos' : ' KPI'}</span>
+                <button type="button" onclick="joinItemWithPrevious(${idx})" class="text-brand-blue underline cursor-pointer">Agrupar con anterior</button>
               </div>
             ` : '')}
+
+            ${isChart && !(range && range.isGroupedFollower) ? `
+              <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 text-[10px]">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">Gráficos en esta slide:</span>
+                <div class="inline-flex rounded-md border border-slate-200 dark:border-slate-700 p-0.5 bg-white dark:bg-slate-900">
+                  <button type="button" onclick="setChartItemGroupMax(${idx}, null)" class="px-1.5 py-0.5 rounded text-[10px] font-semibold cursor-pointer transition ${curChartMax === 0 ? 'bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'}" title="Usar ajuste general (${activeChartsPerSlide}/slide)">Auto</button>
+                  <button type="button" onclick="setChartItemGroupMax(${idx}, 1)" class="px-1.5 py-0.5 rounded text-[10px] font-semibold cursor-pointer transition ${curChartMax === 1 ? 'bg-brand-red text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'}" title="1 gráfico a pantalla completa en esta diapositiva">1</button>
+                  <button type="button" onclick="setChartItemGroupMax(${idx}, 2)" class="px-1.5 py-0.5 rounded text-[10px] font-semibold cursor-pointer transition ${curChartMax === 2 ? 'bg-brand-red text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'}" title="Unir hasta 2 gráficos consecutivos (1×2) en esta diapositiva">2</button>
+                  <button type="button" onclick="setChartItemGroupMax(${idx}, 4)" class="px-1.5 py-0.5 rounded text-[10px] font-semibold cursor-pointer transition ${curChartMax === 4 ? 'bg-brand-red text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'}" title="Unir hasta 4 gráficos consecutivos (2×2) en esta diapositiva">4</button>
+                </div>
+              </div>
+            ` : ''}
+
+            ${isMultiChartHead ? `
+              <div class="space-y-0.5">
+                <label class="block text-[10px] font-semibold text-brand-red">Título general de ${escapeHtml(slideTag)} (${range.groupSize} gráficos)</label>
+                <input type="text"
+                       value="${escapeHtml(item.groupTitle || '')}"
+                       onmousedown="disableDeckParentDrag(this)"
+                       oninput="updateDeckItemField(${idx}, 'groupTitle', this.value)"
+                       placeholder="${escapeHtml(range.autoGroupTitle || 'Análisis Gráfico Comparativo')}"
+                       class="w-full px-2.5 py-1 rounded-lg text-xs font-bold bg-red-50/50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 text-slate-900 dark:text-white focus:outline-none focus:border-brand-red">
+              </div>
+            ` : ''}
 
             <!-- Miniatura visual 16:9 + Campos editables -->
             <div class="flex items-start gap-2.5">
@@ -6929,7 +7188,8 @@
                        value="${escapeHtml(item.title || '')}"
                        onmousedown="disableDeckParentDrag(this)"
                        oninput="updateDeckItemField(${idx}, 'title', this.value)"
-                       placeholder="Título de la diapositiva"
+                       placeholder="${isGroupedChartCell ? 'Título individual de este gráfico' : 'Título de la diapositiva'}"
+                       title="${isGroupedChartCell ? 'Título individual que se muestra sobre este gráfico dentro de la grilla' : 'Título de la diapositiva'}"
                        class="w-full px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-brand-red">
                 <textarea rows="2"
                           onmousedown="disableDeckParentDrag(this)"
@@ -6975,10 +7235,40 @@
       renderDeckDrawer();
     }
 
-    function toggleKpiBreakBefore(idx) {
+    function setDeckChartsPerSlide(count) {
+      const valid = [1, 2, 4].includes(Number(count)) ? Number(count) : 1;
+      deckState.chartsPerSlide = valid;
+      saveDeckToStorage(true);
+      renderDeckDrawer();
+    }
+
+    function setChartItemGroupMax(idx, maxVal) {
+      const it = deckState.items[idx];
+      if (!it || it.type !== 'chart') return;
+      it.chartGroupMax = [1, 2, 4].includes(Number(maxVal)) ? Number(maxVal) : null;
+      saveDeckToStorage(true);
+      renderDeckDrawer();
+    }
+
+    function toggleItemBreakBefore(idx) {
       const it = deckState.items[idx];
       if (!it) return;
       it.breakBefore = !it.breakBefore;
+      saveDeckToStorage(true);
+      renderDeckDrawer();
+    }
+
+    function toggleKpiBreakBefore(idx) {
+      toggleItemBreakBefore(idx);
+    }
+
+    function joinItemWithPrevious(idx) {
+      const it = deckState.items[idx];
+      if (!it) return;
+      it.breakBefore = false;
+      if (it.type === 'chart') {
+        it.chartGroupMax = null;
+      }
       saveDeckToStorage(true);
       renderDeckDrawer();
     }
@@ -6989,6 +7279,8 @@
       if (field === 'title') {
         item.title = val;
         item.titleEdited = true;
+      } else if (field === 'groupTitle') {
+        item.groupTitle = val;
       } else if (field === 'note') {
         item.note = val;
       }
