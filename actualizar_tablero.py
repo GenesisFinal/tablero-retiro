@@ -29,8 +29,9 @@ def get_latest_dataset_path():
         if m:
             mm = int(m.group(1))
             yy = 2000 + int(m.group(2))
-            is_prov = 0 if 'provisorio' in bname.lower() else 1
-            numbered.append(((yy, mm, is_prov, os.path.getmtime(path)), path))
+            low = bname.lower()
+            status_rank = 2 if 'definitivo' in low else (0 if 'provisorio' in low else 1)
+            numbered.append(((yy, mm, status_rank, os.path.getmtime(path)), path))
     if numbered:
         numbered.sort(key=lambda x: x[0], reverse=True)
         return numbered[0][1]
