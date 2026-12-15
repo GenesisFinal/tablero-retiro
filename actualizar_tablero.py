@@ -75,6 +75,64 @@ MACRO_IPC_FALLBACK = [
     2.11, 1.70, 1.90, 2.20, 1.80
 ]
 
+# TAMAR Bancos Privados BCRA (Com. A 8112, desde 2024-10, vars 44 TNA / 45 TEA)
+# empalmada en 2023-03..2024-09 con BADLAR Bancos Privados BCRA (vars 7 TNA / 35 TEA).
+# MACRO_TAMAR_MONTHLY_FALLBACK expresa la tasa efectiva mensual % = ((1 + TEA_prom/100)**(1/12) - 1)*100
+MACRO_TAMAR_START_DATE = "2024-10"
+MACRO_TAMAR_MONTHLY_FALLBACK = [
+    5.9065, 6.1809, 7.4918, 7.6890, 7.7018, 8.6838, 9.4555, 10.1655, 10.7502, 10.1036,
+    9.0765, 9.0540, 7.2199, 5.2320, 2.9714, 2.7840, 3.0741, 3.2348, 3.2795, 3.6164,
+    3.2276, 2.9475, 2.7980, 2.4954, 2.5688, 2.8986, 2.8449, 2.8070, 2.8685, 4.4708,
+    4.3655, 4.2432, 2.8233, 2.3178, 2.8247, 2.7493, 2.4218, 1.9484, 1.9001, 1.8472,
+    1.8787, 2.0248, 1.9815, 2.0169, 1.9867
+]
+MACRO_TAMAR_TNA_FALLBACK = [
+    70.9801, 74.2361, 90.0469, 92.4469, 92.6012, 104.0170, 113.7351, 122.0812, 129.3500, 121.1711,
+    109.1676, 108.8947, 85.4145, 62.6688, 35.5852, 33.4265, 36.9062, 38.8438, 39.3810, 43.4318,
+    38.7632, 35.3849, 33.5966, 29.9625, 30.8438, 34.7928, 34.1625, 33.7072, 34.4119, 53.4031,
+    52.0653, 50.7614, 33.8897, 27.8224, 33.8899, 33.0035, 29.0594, 23.3844, 22.8125, 22.1756,
+    22.5536, 24.3062, 23.7898, 24.2143, 23.8529
+]
+MACRO_TAMAR_TEA_FALLBACK = [
+    99.1009, 105.3789, 137.9590, 143.2515, 143.5990, 171.6305, 195.6986, 219.5555, 240.5125, 217.4084,
+    183.6455, 182.9421, 130.8368, 84.4045, 42.1014, 39.0288, 43.8114, 46.5255, 47.2890, 53.1582,
+    46.4037, 41.7058, 39.2559, 34.4170, 35.5767, 40.9005, 40.0210, 39.4026, 40.4068, 69.0205,
+    66.9868, 64.6541, 39.6682, 31.6474, 39.6914, 38.4667, 33.2625, 26.0560, 25.3411, 24.5629,
+    25.0257, 27.1950, 26.5482, 27.0762, 26.6259
+]
+
+# US 10-Year Treasury Constant Maturity Yield (U.S. Dept. of the Treasury, promedio mensual % anual y equiv. efectiva mensual %)
+MACRO_UST10Y_MONTHLY_FALLBACK = [
+    0.3002, 0.2839, 0.2930, 0.3071, 0.3193, 0.3409, 0.3578, 0.3913, 0.3677, 0.3290,
+    0.3320, 0.3440, 0.3441, 0.3706, 0.3661, 0.3519, 0.3473, 0.3170, 0.3051, 0.3350,
+    0.3559, 0.3588, 0.3778, 0.3636, 0.3499, 0.3498, 0.3614, 0.3582, 0.3588, 0.3486,
+    0.3371, 0.3323, 0.3349, 0.3389, 0.3445, 0.3375, 0.3471, 0.3530, 0.3662, 0.3651,
+    0.3754, 0.3822, 0.4065, 0.4178, 0.4048
+]
+MACRO_UST10Y_ANNUAL_FALLBACK = [
+    3.6630, 3.4600, 3.5736, 3.7481, 3.8995, 4.1678, 4.3790, 4.7981, 4.5029, 4.0200,
+    4.0581, 4.2075, 4.2085, 4.5391, 4.4823, 4.3053, 4.2486, 3.8709, 3.7235, 4.0955,
+    4.3558, 4.3914, 4.6290, 4.4511, 4.2805, 4.2790, 4.4238, 4.3835, 4.3918, 4.2648,
+    4.1205, 4.0618, 4.0939, 4.1432, 4.2135, 4.1258, 4.2459, 4.3191, 4.4840, 4.4705,
+    4.5995, 4.6843, 4.9890, 5.1310, 4.9668
+]
+
+# SOFR (Secured Overnight Financing Rate, Federal Reserve Bank of New York, promedio mensual % anual y equiv. efectiva mensual %)
+MACRO_SOFR_MONTHLY_FALLBACK = [
+    0.3783, 0.3920, 0.4092, 0.4119, 0.4149, 0.4314, 0.4318, 0.4322, 0.4328, 0.4341,
+    0.4330, 0.4320, 0.4323, 0.4326, 0.4324, 0.4333, 0.4347, 0.4339, 0.4190, 0.3954,
+    0.3790, 0.3700, 0.3527, 0.3550, 0.3536, 0.3554, 0.3519, 0.3528, 0.3544, 0.3550,
+    0.3514, 0.3435, 0.3256, 0.3113, 0.2997, 0.3006, 0.2992, 0.2985, 0.2940, 0.2974,
+    0.2967, 0.2985, 0.3073, 0.3192, 0.3216
+]
+MACRO_SOFR_ANNUAL_FALLBACK = [
+    4.6357, 4.8063, 5.0227, 5.0562, 5.0945, 5.3009, 5.3060, 5.3114, 5.3190, 5.3355,
+    5.3210, 5.3090, 5.3130, 5.3168, 5.3145, 5.3253, 5.3432, 5.3327, 5.1455, 4.8491,
+    4.6437, 4.5319, 4.3157, 4.3437, 4.3267, 4.3486, 4.3052, 4.3165, 4.3368, 4.3443,
+    4.2995, 4.2009, 3.9778, 3.8000, 3.6565, 3.6674, 3.6505, 3.6419, 3.5855, 3.6281,
+    3.6191, 3.6419, 3.7510, 3.8981, 3.9284
+]
+
 def normalize_text(t):
     if t is None: return ""
     s = unicodedata.normalize('NFKD', str(t)).encode('ASCII', 'ignore').decode('utf-8').strip().lower()
@@ -462,17 +520,34 @@ def load_and_parse_multidimensional_dataset(file_path):
                 node["pase_interno"] = pase_interno
 
     # Macro data
-    fx_series = MACRO_FX_FALLBACK[-N:] if len(MACRO_FX_FALLBACK) >= N else MACRO_FX_FALLBACK + [MACRO_FX_FALLBACK[-1]]*(N - len(MACRO_FX_FALLBACK))
-    ipc_monthly = MACRO_IPC_FALLBACK[-N:] if len(MACRO_IPC_FALLBACK) >= N else MACRO_IPC_FALLBACK + [MACRO_IPC_FALLBACK[-1]]*(N - len(MACRO_IPC_FALLBACK))
+    def _align_macro(arr):
+        return arr[-N:] if len(arr) >= N else arr + [arr[-1]] * (N - len(arr))
+
+    fx_series = _align_macro(MACRO_FX_FALLBACK)
+    ipc_monthly = _align_macro(MACRO_IPC_FALLBACK)
+    tamar_monthly = _align_macro(MACRO_TAMAR_MONTHLY_FALLBACK)
+    tamar_tna = _align_macro(MACRO_TAMAR_TNA_FALLBACK)
+    tamar_tea = _align_macro(MACRO_TAMAR_TEA_FALLBACK)
+    ust10y_monthly = _align_macro(MACRO_UST10Y_MONTHLY_FALLBACK)
+    ust10y_annual = _align_macro(MACRO_UST10Y_ANNUAL_FALLBACK)
+    sofr_monthly = _align_macro(MACRO_SOFR_MONTHLY_FALLBACK)
+    sofr_annual = _align_macro(MACRO_SOFR_ANNUAL_FALLBACK)
 
     return {
         "DATES": dates,
         "FX": fx_series,
         "IPC_MONTHLY": ipc_monthly,
+        "TAMAR_MONTHLY": tamar_monthly,
+        "TAMAR_TNA": tamar_tna,
+        "TAMAR_TEA": tamar_tea,
+        "UST10Y_MONTHLY": ust10y_monthly,
+        "UST10Y_ANNUAL": ust10y_annual,
+        "SOFR_MONTHLY": sofr_monthly,
+        "SOFR_ANNUAL": sofr_annual,
         "cube": cube
     }
 
-def compute_official_tables(dates, cube, fx_series, ipc_monthly):
+def compute_official_tables(dates, cube, fx_series, ipc_monthly, tamar_monthly=None, ust10y_monthly=None, sofr_monthly=None):
     N = len(dates)
     last_idx = N - 1
     date_to_idx = {d: i for i, d in enumerate(dates)}
@@ -491,6 +566,9 @@ def compute_official_tables(dates, cube, fx_series, ipc_monthly):
     rent_d = list(cube["individual"]["rentabilidad"]["dolares"])
     tt_arr = list(cube["individual"]["rentabilidad"]["tt_pesos"])
     ipc_arr = [x / 100.0 for x in ipc_monthly]
+    tamar_arr = [x / 100.0 for x in (tamar_monthly or [0.0] * N)]
+    ust10y_arr = [x / 100.0 for x in (ust10y_monthly or [0.0] * N)]
+    sofr_arr = [x / 100.0 for x in (sofr_monthly or [0.0] * N)]
     fx_arr = list(fx_series)
 
     def calc_compound(rates, s_idx, e_idx):
@@ -538,12 +616,18 @@ def compute_official_tables(dates, cube, fx_series, ipc_monthly):
 
         ipc_a, ipc_an = calc_compound(ipc_arr, s_idx, e_idx)
         tt_a, tt_an = calc_compound(tt_arr, s_idx, e_idx)
+        tamar_a, tamar_an = calc_compound(tamar_arr, s_idx, e_idx)
+        ust10_a, ust10_an = calc_compound(ust10y_arr, s_idx, e_idx)
+        sofr_a, sofr_an = calc_compound(sofr_arr, s_idx, e_idx)
         tc_a, tc_an = calc_fx(fx_arr, s_idx, e_idx)
 
         benchmarks_table.append({
             "p": name,
             "ipc_a": ipc_a, "ipc_an": ipc_an,
             "tt_a": tt_a, "tt_an": tt_an,
+            "tamar_a": tamar_a, "tamar_an": tamar_an,
+            "ust10_a": ust10_a, "ust10_an": ust10_an,
+            "sofr_a": sofr_a, "sofr_an": sofr_an,
             "tc_a": tc_a, "tc_an": tc_an
         })
 
@@ -559,6 +643,13 @@ def main():
     dates = parsed["DATES"]
     fx = parsed["FX"]
     ipc = parsed["IPC_MONTHLY"]
+    tamar_m = parsed["TAMAR_MONTHLY"]
+    tamar_tna = parsed["TAMAR_TNA"]
+    tamar_tea = parsed["TAMAR_TEA"]
+    ust10y_m = parsed["UST10Y_MONTHLY"]
+    ust10y_ann = parsed["UST10Y_ANNUAL"]
+    sofr_m = parsed["SOFR_MONTHLY"]
+    sofr_ann = parsed["SOFR_ANNUAL"]
     cube = parsed["cube"]
 
     # Validación Actuarial Consolidada al último período
@@ -588,7 +679,7 @@ def main():
     print(f"CT Total Consolidado: $ {tot_global:,.2f}  ($ {tot_global/1e6:,.2f} M)")
     print("======================================================================")
 
-    tables = compute_official_tables(dates, cube, fx, ipc)
+    tables = compute_official_tables(dates, cube, fx, ipc, tamar_m, ust10y_m, sofr_m)
 
     month_names = {
         '01': 'Enero', '02': 'Febrero', '03': 'Marzo', '04': 'Abril',
@@ -627,7 +718,15 @@ def main():
         "dates": dates,
         "macro": {
             "FX": fx,
-            "IPC_MONTHLY": ipc
+            "IPC_MONTHLY": ipc,
+            "TAMAR_START_DATE": MACRO_TAMAR_START_DATE,
+            "TAMAR_MONTHLY": tamar_m,
+            "TAMAR_TNA": tamar_tna,
+            "TAMAR_TEA": tamar_tea,
+            "UST10Y_MONTHLY": ust10y_m,
+            "UST10Y_ANNUAL": ust10y_ann,
+            "SOFR_MONTHLY": sofr_m,
+            "SOFR_ANNUAL": sofr_ann
         },
         "cube": cube,
         "tables": tables
