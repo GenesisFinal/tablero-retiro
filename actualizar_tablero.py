@@ -5,7 +5,8 @@ Tablero de Control de Seguros de Retiro - La Segunda
 Dataset: 11-26 Nuevo Dataset Retiro - Nov 26.xlsx (Parser Dinámico y Resiliente)
 """
 
-import os, sys, json, re, glob, unicodedata, zipfile, datetime
+import os, sys, json, re, glob, unicodedata, zipfile, datetime, csv, io, ssl, urllib.request
+from collections import defaultdict
 import xml.etree.ElementTree as ET
 
 try:
@@ -66,14 +67,17 @@ MACRO_FX_FALLBACK = [
     1485.00, 1508.50, 1531.00, 1534.00, 1610.00
 ]
 
-# IPC mensual % (Oct-26 actualizado a dato oficial INDEC 2,20%; Nov-26 estimado REM-BCRA 1,80%)
+# IPC mensual % (Oct-26 oficial INDEC 2,20%; Nov-26 actualizado a dato oficial INDEC 1,50%)
 MACRO_IPC_FALLBACK = [
     7.68, 8.41, 7.78, 5.95, 6.34, 12.44, 12.75, 8.30, 12.81, 25.47, 
     20.61, 13.24, 11.01, 8.83, 4.18, 4.58, 4.03, 4.17, 3.47, 2.69, 
     2.43, 2.70, 2.21, 2.40, 3.73, 2.78, 1.50, 1.62, 1.90, 1.88, 
     2.08, 2.34, 2.47, 2.85, 2.88, 2.90, 3.38, 2.58, 2.15, 1.89, 
-    2.11, 1.70, 1.90, 2.20, 1.80
+    2.11, 1.70, 1.90, 2.20, 1.50
 ]
+
+# Meses del fallback cuyo IPC aún sea preliminar/estimado REM y deba reemplazarse apenas INDEC publique dato oficial
+MACRO_ESTIMATED_IPC_MONTHS = set()
 
 # TAMAR Bancos Privados BCRA (Com. A 8112, desde 2024-10, vars 44 TNA / 45 TEA)
 # empalmada en 2023-03..2024-09 con BADLAR Bancos Privados BCRA (vars 7 TNA / 35 TEA).
@@ -519,32 +523,175 @@ def load_and_parse_multidimensional_dataset(file_path):
                 node["rescates_pase"] = rescates_pase
                 node["pase_interno"] = pase_interno
 
-    # Macro data
-    def _align_macro(arr):
-        return arr[-N:] if len(arr) >= N else arr + [arr[-1]] * (N - len(arr))
-
-    fx_series = _align_macro(MACRO_FX_FALLBACK)
-    ipc_monthly = _align_macro(MACRO_IPC_FALLBACK)
-    tamar_monthly = _align_macro(MACRO_TAMAR_MONTHLY_FALLBACK)
-    tamar_tna = _align_macro(MACRO_TAMAR_TNA_FALLBACK)
-    tamar_tea = _align_macro(MACRO_TAMAR_TEA_FALLBACK)
-    ust10y_monthly = _align_macro(MACRO_UST10Y_MONTHLY_FALLBACK)
-    ust10y_annual = _align_macro(MACRO_UST10Y_ANNUAL_FALLBACK)
-    sofr_monthly = _align_macro(MACRO_SOFR_MONTHLY_FALLBACK)
-    sofr_annual = _align_macro(MACRO_SOFR_ANNUAL_FALLBACK)
+    # 4. Series Macroeconómicas y Benchmarks Oficiales (con sincronización automática online + fallback auditado)
+    macro_synced = sync_official_macro_series(dates, allow_online=("--offline" not in sys.argv))
 
     return {
         "DATES": dates,
-        "FX": fx_series,
-        "IPC_MONTHLY": ipc_monthly,
-        "TAMAR_MONTHLY": tamar_monthly,
-        "TAMAR_TNA": tamar_tna,
-        "TAMAR_TEA": tamar_tea,
-        "UST10Y_MONTHLY": ust10y_monthly,
-        "UST10Y_ANNUAL": ust10y_annual,
-        "SOFR_MONTHLY": sofr_monthly,
-        "SOFR_ANNUAL": sofr_annual,
+        "FX": macro_synced["FX"],
+        "IPC_MONTHLY": macro_synced["IPC_MONTHLY"],
+        "TAMAR_MONTHLY": macro_synced["TAMAR_MONTHLY"],
+        "TAMAR_TNA": macro_synced["TAMAR_TNA"],
+        "TAMAR_TEA": macro_synced["TAMAR_TEA"],
+        "UST10Y_MONTHLY": macro_synced["UST10Y_MONTHLY"],
+        "UST10Y_ANNUAL": macro_synced["UST10Y_ANNUAL"],
+        "SOFR_MONTHLY": macro_synced["SOFR_MONTHLY"],
+        "SOFR_ANNUAL": macro_synced["SOFR_ANNUAL"],
         "cube": cube
+    }
+
+
+def _build_base_fallback_dates(count):
+    """Genera la secuencia YYYY-MM desde 2023-03 para mapear cada posición de MACRO_*_FALLBACK."""
+    out = []
+    y, m = 2023, 3
+    for _ in range(count):
+        out.append(f"{y:04d}-{m:02d}")
+        m += 1
+        if m > 12:
+            m = 1
+            y += 1
+    return out
+
+
+def sync_official_macro_series(dates, allow_online=True):
+    """
+    Combina las series base auditadas (2023-03..2026-11) con consulta automática a APIs oficiales
+    (BCRA v4.0, U.S. Dept. of the Treasury y Federal Reserve Bank of New York) para nuevos cierres
+    o meses cuyo IPC hubiera quedado preliminar. Si no hay conexión, opera 100% offline sin fallar.
+    """
+    fb_dates = _build_base_fallback_dates(len(MACRO_FX_FALLBACK))
+    fx_map = {ym: MACRO_FX_FALLBACK[i] for i, ym in enumerate(fb_dates)}
+    ipc_map = {ym: MACRO_IPC_FALLBACK[i] for i, ym in enumerate(fb_dates[:len(MACRO_IPC_FALLBACK)])}
+    tam_m_map = {ym: MACRO_TAMAR_MONTHLY_FALLBACK[i] for i, ym in enumerate(fb_dates[:len(MACRO_TAMAR_MONTHLY_FALLBACK)])}
+    tam_tna_map = {ym: MACRO_TAMAR_TNA_FALLBACK[i] for i, ym in enumerate(fb_dates[:len(MACRO_TAMAR_TNA_FALLBACK)])}
+    tam_tea_map = {ym: MACRO_TAMAR_TEA_FALLBACK[i] for i, ym in enumerate(fb_dates[:len(MACRO_TAMAR_TEA_FALLBACK)])}
+    ust_m_map = {ym: MACRO_UST10Y_MONTHLY_FALLBACK[i] for i, ym in enumerate(fb_dates[:len(MACRO_UST10Y_MONTHLY_FALLBACK)])}
+    ust_a_map = {ym: MACRO_UST10Y_ANNUAL_FALLBACK[i] for i, ym in enumerate(fb_dates[:len(MACRO_UST10Y_ANNUAL_FALLBACK)])}
+    sofr_m_map = {ym: MACRO_SOFR_MONTHLY_FALLBACK[i] for i, ym in enumerate(fb_dates[:len(MACRO_SOFR_MONTHLY_FALLBACK)])}
+    sofr_a_map = {ym: MACRO_SOFR_ANNUAL_FALLBACK[i] for i, ym in enumerate(fb_dates[:len(MACRO_SOFR_ANNUAL_FALLBACK)])}
+
+    missing_yms = [ym for ym in dates if ym not in fx_map or ym not in ipc_map or ym not in tam_m_map or ym not in ust_m_map or ym not in sofr_m_map]
+    refresh_ipc_yms = [ym for ym in dates if ym in MACRO_ESTIMATED_IPC_MONTHS or ym not in ipc_map]
+
+    if allow_online and (missing_yms or refresh_ipc_yms):
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+
+        def _http_get(url):
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            return urllib.request.urlopen(req, context=ctx, timeout=8).read().decode("utf-8")
+
+        q_start = f"{min(missing_yms + refresh_ipc_yms)}-01"
+        q_end_ym = max(missing_yms + refresh_ipc_yms)
+        q_end = f"{q_end_ym}-31"
+        print(f"Consultando APIs oficiales (BCRA / US Treasury / NY Fed) para actualizar tramos nuevos ({q_start}..{q_end_ym})...")
+
+        # 1) BCRA v4: IPC oficial INDEC (id=27)
+        if refresh_ipc_yms:
+            try:
+                obj = json.loads(_http_get(f"https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias/27?desde={q_start}&hasta={q_end}&limit=200"))
+                for row in obj.get("results", [{}])[0].get("detalle", []):
+                    ym = row["fecha"][:7]
+                    if ym in refresh_ipc_yms:
+                        ipc_map[ym] = round(float(row["valor"]), 2)
+                        print(f"  [BCRA/INDEC] IPC oficial {ym}: {ipc_map[ym]:.2f}%")
+            except Exception as e:
+                print(f"  [Aviso] No se pudo consultar IPC BCRA online ({e}); usando fallback.")
+
+        # 2) BCRA v4: TC Mayorista / Valuación Contable cierre mensual (id=84 / id=5)
+        if any(ym not in fx_map for ym in dates):
+            try:
+                obj = json.loads(_http_get(f"https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias/5?desde={q_start}&hasta={q_end}&limit=400"))
+                by_ym = defaultdict(list)
+                for row in obj.get("results", [{}])[0].get("detalle", []):
+                    by_ym[row["fecha"][:7]].append((row["fecha"], float(row["valor"])))
+                for ym, pairs in by_ym.items():
+                    if ym not in fx_map and pairs:
+                        fx_map[ym] = round(sorted(pairs)[-1][1], 2)
+                        print(f"  [BCRA] TC cierre {ym}: ${fx_map[ym]:,.2f}")
+            except Exception as e:
+                print(f"  [Aviso] No se pudo consultar TC BCRA online ({e}); usando fallback.")
+
+        # 3) BCRA v4: TAMAR Bancos Privados TNA (id=44) y TEA (id=45)
+        if any(ym not in tam_m_map for ym in dates):
+            try:
+                o44 = json.loads(_http_get(f"https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias/44?desde={q_start}&hasta={q_end}&limit=400"))
+                o45 = json.loads(_http_get(f"https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias/45?desde={q_start}&hasta={q_end}&limit=400"))
+                g44, g45 = defaultdict(list), defaultdict(list)
+                for row in o44.get("results", [{}])[0].get("detalle", []):
+                    g44[row["fecha"][:7]].append(float(row["valor"]))
+                for row in o45.get("results", [{}])[0].get("detalle", []):
+                    g45[row["fecha"][:7]].append(float(row["valor"]))
+                for ym in dates:
+                    if ym not in tam_m_map and g44[ym] and g45[ym]:
+                        avg_tna = sum(g44[ym]) / len(g44[ym])
+                        avg_tea = sum(g45[ym]) / len(g45[ym])
+                        m_eff = ((1.0 + avg_tea / 100.0) ** (1.0 / 12.0) - 1.0) * 100.0
+                        tam_tna_map[ym] = round(avg_tna, 4)
+                        tam_tea_map[ym] = round(avg_tea, 4)
+                        tam_m_map[ym] = round(m_eff, 4)
+                        print(f"  [BCRA] TAMAR {ym}: TNA={avg_tna:.2f}% | TEA={avg_tea:.2f}% | Mensual={m_eff:.4f}%")
+            except Exception as e:
+                print(f"  [Aviso] No se pudo consultar TAMAR BCRA online ({e}); usando fallback.")
+
+        # 4) U.S. Treasury 10Y Constant Maturity
+        if any(ym not in ust_m_map for ym in dates):
+            try:
+                years_needed = sorted({ym[:4] for ym in dates if ym not in ust_m_map})
+                g_ust = defaultdict(list)
+                for yr in years_needed:
+                    u_url = f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{yr}/all?type=daily_treasury_yield_curve&field_tdr_date_value={yr}&page&_format=csv"
+                    for row in csv.DictReader(io.StringIO(_http_get(u_url))):
+                        mm, dd, yyyy = row["Date"].split("/")
+                        val = (row.get("10 Yr") or "").strip()
+                        if val:
+                            g_ust[f"{yyyy}-{mm.zfill(2)}"].append(float(val))
+                for ym in dates:
+                    if ym not in ust_m_map and g_ust[ym]:
+                        avg_u = sum(g_ust[ym]) / len(g_ust[ym])
+                        ust_a_map[ym] = round(avg_u, 4)
+                        ust_m_map[ym] = round(((1.0 + avg_u / 100.0) ** (1.0 / 12.0) - 1.0) * 100.0, 4)
+                        print(f"  [US Treasury] 10Y {ym}: {avg_u:.2f}% anual")
+            except Exception as e:
+                print(f"  [Aviso] No se pudo consultar US Treasury online ({e}); usando fallback.")
+
+        # 5) NY Fed SOFR
+        if any(ym not in sofr_m_map for ym in dates):
+            try:
+                s_obj = json.loads(_http_get(f"https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate={q_start}&endDate={q_end}"))
+                g_sofr = defaultdict(list)
+                for row in s_obj.get("refRates", []):
+                    g_sofr[row["effectiveDate"][:7]].append(float(row["percentRate"]))
+                for ym in dates:
+                    if ym not in sofr_m_map and g_sofr[ym]:
+                        avg_s = sum(g_sofr[ym]) / len(g_sofr[ym])
+                        sofr_a_map[ym] = round(avg_s, 4)
+                        sofr_m_map[ym] = round(((1.0 + avg_s / 100.0) ** (1.0 / 12.0) - 1.0) * 100.0, 4)
+                        print(f"  [NY Fed] SOFR {ym}: {avg_s:.2f}% anual")
+            except Exception as e:
+                print(f"  [Aviso] No se pudo consultar NY Fed SOFR online ({e}); usando fallback.")
+
+    def _build_aligned(m_dict, fallback_list):
+        res = []
+        last_val = fallback_list[-1]
+        for ym in dates:
+            if ym in m_dict:
+                last_val = m_dict[ym]
+            res.append(last_val)
+        return res
+
+    return {
+        "FX": _build_aligned(fx_map, MACRO_FX_FALLBACK),
+        "IPC_MONTHLY": _build_aligned(ipc_map, MACRO_IPC_FALLBACK),
+        "TAMAR_MONTHLY": _build_aligned(tam_m_map, MACRO_TAMAR_MONTHLY_FALLBACK),
+        "TAMAR_TNA": _build_aligned(tam_tna_map, MACRO_TAMAR_TNA_FALLBACK),
+        "TAMAR_TEA": _build_aligned(tam_tea_map, MACRO_TAMAR_TEA_FALLBACK),
+        "UST10Y_MONTHLY": _build_aligned(ust_m_map, MACRO_UST10Y_MONTHLY_FALLBACK),
+        "UST10Y_ANNUAL": _build_aligned(ust_a_map, MACRO_UST10Y_ANNUAL_FALLBACK),
+        "SOFR_MONTHLY": _build_aligned(sofr_m_map, MACRO_SOFR_MONTHLY_FALLBACK),
+        "SOFR_ANNUAL": _build_aligned(sofr_a_map, MACRO_SOFR_ANNUAL_FALLBACK),
     }
 
 def compute_official_tables(dates, cube, fx_series, ipc_monthly, tamar_monthly=None, ust10y_monthly=None, sofr_monthly=None):

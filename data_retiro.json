@@ -2,7 +2,7 @@
   "metadata": {
     "version": "3.6.0-multidimensional-nov26",
     "source": "11-26 Nuevo Dataset Retiro - Nov 26 definitivo.xlsx",
-    "updated_at": "2026-12-16T23:59:06Z",
+    "updated_at": "2026-12-20T03:19:09Z",
     "audit_status": "Validado Actuarialmente",
     "periods_count": 45
   },
@@ -146,7 +146,7 @@
       1.7,
       1.9,
       2.2,
-      1.8
+      1.5
     ],
     "TAMAR_START_DATE": "2024-10",
     "TAMAR_MONTHLY": [
@@ -12358,8 +12358,8 @@
     "benchmarks": [
       {
         "p": "Último mes (Noviembre 2026 / L1M)",
-        "ipc_a": "1,80%",
-        "ipc_an": "23,87%",
+        "ipc_a": "1,50%",
+        "ipc_an": "19,56%",
         "tt_a": "1,10%",
         "tt_an": "14,03%",
         "tamar_a": "1,99%",
@@ -12373,8 +12373,8 @@
       },
       {
         "p": "Últimos 3 meses (L3M)",
-        "ipc_a": "6,02%",
-        "ipc_an": "26,33%",
+        "ipc_a": "5,70%",
+        "ipc_an": "24,84%",
         "tt_a": "3,31%",
         "tt_an": "13,89%",
         "tamar_a": "6,11%",
@@ -12388,8 +12388,8 @@
       },
       {
         "p": "Últimos 6 meses (L6M)",
-        "ipc_a": "12,17%",
-        "ipc_an": "25,83%",
+        "ipc_a": "11,84%",
+        "ipc_an": "25,09%",
         "tt_a": "6,71%",
         "tt_an": "13,87%",
         "tamar_a": "12,32%",
@@ -12448,8 +12448,8 @@
       },
       {
         "p": "Ejercicio 2026/2027 (En curso)",
-        "ipc_a": "10,09%",
-        "ipc_an": "25,96%",
+        "ipc_a": "9,77%",
+        "ipc_an": "25,07%",
         "tt_a": "5,53%",
         "tt_an": "13,79%",
         "tamar_a": "10,29%",
@@ -12463,8 +12463,8 @@
       },
       {
         "p": "Últimos 12 meses (L12M)",
-        "ipc_a": "32,31%",
-        "ipc_an": "32,31%",
+        "ipc_a": "31,92%",
+        "ipc_an": "31,92%",
         "tt_a": "16,77%",
         "tt_an": "16,77%",
         "tamar_a": "29,20%",
@@ -12478,8 +12478,8 @@
       },
       {
         "p": "Últimos 24 meses (L24M)",
-        "ipc_a": "73,80%",
-        "ipc_an": "31,83%",
+        "ipc_a": "73,29%",
+        "ipc_an": "31,64%",
         "tt_a": "43,71%",
         "tt_an": "19,88%",
         "tamar_a": "88,00%",
@@ -12493,8 +12493,8 @@
       },
       {
         "p": "Últimos 36 meses (L36M)",
-        "ipc_a": "362,37%",
-        "ipc_an": "66,60%",
+        "ipc_a": "361,01%",
+        "ipc_an": "66,43%",
         "tt_a": "112,60%",
         "tt_an": "28,58%",
         "tamar_a": "245,63%",
