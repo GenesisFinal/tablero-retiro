@@ -2017,6 +2017,7 @@
   <div id="deck-toast" class="fixed bottom-5 right-5 z-[120] px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold shadow-xl border border-slate-700 flex items-center gap-2.5 transition-all duration-200 opacity-0 translate-y-3 pointer-events-none">
     <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[11px]"><i class="fas fa-check"></i></span>
     <span id="deck-toast-text">Elemento agregado a la presentación</span>
+    <button id="deck-toast-action" type="button" class="hidden ml-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-amber-300 font-bold text-[11px] transition cursor-pointer"></button>
   </div>
 
   <!-- Backdrop y Drawer Lateral Derecho -->
@@ -7160,6 +7161,7 @@
     let deckDragSrcIdx = null;
     let deckToastTimer = null;
     let deckSaveTimer = null;
+    let deckLastClearedItems = null;
 
     const CHART_GLOBAL_MAP = {
       'chart-ct-main': () => window.chartCtMain,
@@ -7242,18 +7244,53 @@
       }
     }
 
-    function showDeckToast(message) {
+    function hideDeckToast() {
+      const toast = document.getElementById('deck-toast');
+      const actionBtn = document.getElementById('deck-toast-action');
+      if (deckToastTimer) {
+        clearTimeout(deckToastTimer);
+        deckToastTimer = null;
+      }
+      if (!toast) return;
+      toast.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+      toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+      if (actionBtn) {
+        actionBtn.classList.add('hidden');
+        actionBtn.onclick = null;
+      }
+    }
+
+    function showDeckToast(message, opts = null) {
       const toast = document.getElementById('deck-toast');
       const txt = document.getElementById('deck-toast-text');
+      const actionBtn = document.getElementById('deck-toast-action');
       if (!toast || !txt) return;
       txt.textContent = message;
+      const hasAction = !!(opts && opts.actionLabel && typeof opts.onAction === 'function' && actionBtn);
+      if (hasAction) {
+        actionBtn.textContent = opts.actionLabel;
+        actionBtn.onclick = () => {
+          hideDeckToast();
+          opts.onAction();
+        };
+        actionBtn.classList.remove('hidden');
+        toast.classList.remove('pointer-events-none');
+        toast.classList.add('pointer-events-auto');
+      } else {
+        if (actionBtn) {
+          actionBtn.classList.add('hidden');
+          actionBtn.onclick = null;
+        }
+        toast.classList.remove('pointer-events-auto');
+        toast.classList.add('pointer-events-none');
+      }
       toast.classList.remove('opacity-0', 'translate-y-3');
       toast.classList.add('opacity-100', 'translate-y-0');
       if (deckToastTimer) clearTimeout(deckToastTimer);
+      const durationMs = (opts && Number(opts.durationMs) > 0) ? Number(opts.durationMs) : 2100;
       deckToastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', 'translate-y-3');
-      }, 2100);
+        hideDeckToast();
+      }, durationMs);
     }
 
     function flashCaptureButton(btnEl) {
@@ -8556,6 +8593,7 @@
       if (!listEl) return;
 
       if (itemCount === 0) {
+        const undoCount = Array.isArray(deckLastClearedItems) ? deckLastClearedItems.length : 0;
         listEl.innerHTML = `
           <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center space-y-2">
             <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center">
@@ -8565,11 +8603,20 @@
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
               Hacé click en el botón <span class="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 font-bold">+</span> de cualquier tarjeta KPI, gráfico o tabla del tablero para congelar su estado actual y sumarlo a tu presentación.
             </p>
+            ${undoCount > 0 ? `
+              <div class="pt-2">
+                <button type="button" onclick="undoClearDeckItems()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 transition cursor-pointer">
+                  <i class="fas fa-undo-alt text-[10px]"></i>Deshacer vaciado (${undoCount} ${undoCount === 1 ? 'elemento' : 'elementos'})
+                </button>
+              </div>
+            ` : ''}
           </div>
         `;
         buildPrintRootDom(false);
         return;
       }
+
+      deckLastClearedItems = null;
 
       const typeLabelMap = {
         'kpi': 'Tarjeta KPI',
@@ -8801,12 +8848,27 @@
 
     function clearDeckItems() {
       if (deckState.items.length === 0) return;
-      if (!window.confirm('¿Deseás vaciar todos los elementos capturados de la presentación?')) return;
+      const clearedCount = deckState.items.length;
+      deckLastClearedItems = deckState.items.slice();
       deckState.items = [];
       saveDeckToStorage(true);
       updateDeckBadgeCount();
       renderDeckDrawer();
-      showDeckToast('Lista de presentación vaciada');
+      showDeckToast(`Lista vaciada (${clearedCount} ${clearedCount === 1 ? 'elemento' : 'elementos'})`, {
+        actionLabel: 'Deshacer',
+        onAction: undoClearDeckItems,
+        durationMs: 6000
+      });
+    }
+
+    function undoClearDeckItems() {
+      if (!Array.isArray(deckLastClearedItems) || deckLastClearedItems.length === 0) return;
+      deckState.items = deckLastClearedItems.slice();
+      deckLastClearedItems = null;
+      saveDeckToStorage(true);
+      updateDeckBadgeCount();
+      renderDeckDrawer();
+      showDeckToast(`Se restauraron ${deckState.items.length} ${deckState.items.length === 1 ? 'elemento' : 'elementos'}`);
     }
 
     // Drag & Drop nativo HTML5
