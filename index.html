@@ -518,6 +518,9 @@
       background: #ffffff !important;
     }
     .deck-chart-stage img {
+      flex: 1 1 0%;
+      width: 100%;
+      height: 100%;
       max-width: 100%;
       max-height: 100%;
       min-height: 0;
@@ -3587,6 +3590,7 @@
           ctx.save();
           ctx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
           ctx.textAlign = 'center';
+          ctx.textBaseline = 'alphabetic';
           ctx.fillStyle = isDark ? '#E2E8F0' : '#1E293B';
 
           meta.data.forEach((bar, i) => {
@@ -5188,10 +5192,12 @@
 
           const ctx = chart.ctx;
           const isOffscreen = !chart.canvas || !chart.canvas.id;
-          const fontSize = isOffscreen ? 15 : 11;
-          const padX = isOffscreen ? 7 : 5;
-          const padY = isOffscreen ? 4 : 2.5;
-          const radiusCorner = isOffscreen ? 6 : 4;
+          const fontSize = isOffscreen ? 21 : 11;
+          const padX = isOffscreen ? 9.5 : 5.5;
+          const padY = isOffscreen ? 5.5 : 3.5;
+          const radiusCorner = isOffscreen ? 7 : 4.5;
+          const canvasW = Number(chart.width) || (chart.canvas ? Number(chart.canvas.width) : 0) || 0;
+          const canvasH = Number(chart.height) || (chart.canvas ? Number(chart.canvas.height) : 0) || 0;
 
           const drawRoundedPill = (cx, cy, w, h, r) => {
             const x = cx - w / 2;
@@ -5213,6 +5219,15 @@
           ctx.save();
           ctx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
           ctx.textAlign = 'center';
+          ctx.textBaseline = 'alphabetic';
+
+          // Medición óptica real de altura de dígitos + '%' (sin cola inferior de la coma)
+          // para centrado vertical exacto sin depender del textBaseline previo de Chart.js
+          const capMetrics = (typeof ctx.measureText === 'function' ? ctx.measureText('80%') : null) || {};
+          const hasCapBox = typeof capMetrics.actualBoundingBoxAscent === 'number' && capMetrics.actualBoundingBoxAscent > 0;
+          const capAscent = hasCapBox ? capMetrics.actualBoundingBoxAscent : (fontSize * 0.72);
+          const capDescent = (hasCapBox && typeof capMetrics.actualBoundingBoxDescent === 'number') ? capMetrics.actualBoundingBoxDescent : 0;
+          const opticalGlyphH = capAscent + capDescent;
 
           const placedBoxes = [];
 
@@ -5235,17 +5250,36 @@
             const innerR = Number(arc.innerRadius) || 0;
             const outerR = Number(arc.outerRadius) || 0;
 
-            const isThinSlice = (pct < 5.0 || spanA < 0.31) && outerR > 0;
+            const thinPctLim = isOffscreen ? 7.0 : 5.0;
+            const thinSpanLim = isOffscreen ? 0.44 : 0.31;
+            const isThinSlice = (pct < thinPctLim || spanA < thinSpanLim) && outerR > 0;
             const targetR = isThinSlice
-              ? (outerR + (isOffscreen ? 16 : 11))
+              ? (outerR + (isOffscreen ? 22 : 12))
               : ((innerR + outerR) / 2.0);
 
             let tx = cx + Math.cos(midA) * targetR;
             let ty = cy + Math.sin(midA) * targetR;
 
-            const textW = (ctx.measureText(txt)?.width || (txt.length * fontSize * 0.62));
-            const boxW = textW + padX * 2;
-            const boxH = fontSize + padY * 2;
+            const txtMetrics = (typeof ctx.measureText === 'function' ? ctx.measureText(txt) : null) || {};
+            const hasHorizBox = typeof txtMetrics.actualBoundingBoxLeft === 'number' &&
+              typeof txtMetrics.actualBoundingBoxRight === 'number' &&
+              (txtMetrics.actualBoundingBoxLeft + txtMetrics.actualBoundingBoxRight) > 0;
+            const textW = hasHorizBox
+              ? (txtMetrics.actualBoundingBoxLeft + txtMetrics.actualBoundingBoxRight)
+              : (txtMetrics.width || (txt.length * fontSize * 0.62));
+            const horizShift = hasHorizBox
+              ? ((txtMetrics.actualBoundingBoxLeft - txtMetrics.actualBoundingBoxRight) / 2.0)
+              : 0;
+
+            const boxW = Math.ceil(textW + padX * 2);
+            const boxH = Math.ceil(opticalGlyphH + padY * 2);
+
+            if (canvasW > boxW + 8) {
+              tx = Math.max(boxW / 2 + 3, Math.min(canvasW - boxW / 2 - 3, tx));
+            }
+            if (canvasH > boxH + 8) {
+              ty = Math.max(boxH / 2 + 3, Math.min(canvasH - boxH / 2 - 3, ty));
+            }
 
             // Evitar solapamiento si hay dos sectores muy chicos contiguos
             for (let p = 0; p < placedBoxes.length; p++) {
@@ -5259,25 +5293,33 @@
             if (isThinSlice) {
               const lx1 = cx + Math.cos(midA) * Math.max(0, outerR - 2);
               const ly1 = cy + Math.sin(midA) * Math.max(0, outerR - 2);
-              const lx2 = cx + Math.cos(midA) * (outerR + (isOffscreen ? 7 : 4));
-              const ly2 = cy + Math.sin(midA) * (outerR + (isOffscreen ? 7 : 4));
+              const lx2 = cx + Math.cos(midA) * (outerR + (isOffscreen ? 8 : 4));
+              const ly2 = cy + Math.sin(midA) * (outerR + (isOffscreen ? 8 : 4));
               ctx.strokeStyle = isOffscreen ? '#475569' : '#94A3B8';
-              ctx.lineWidth = isOffscreen ? 1.8 : 1.2;
+              ctx.lineWidth = isOffscreen ? 2.0 : 1.2;
               ctx.beginPath();
               ctx.moveTo(lx1, ly1);
               ctx.lineTo(lx2, ly2);
               ctx.stroke();
             }
 
-            ctx.fillStyle = isOffscreen ? 'rgba(15, 23, 42, 0.84)' : 'rgba(15, 23, 42, 0.78)';
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-            ctx.lineWidth = isOffscreen ? 1.5 : 1;
+            ctx.fillStyle = isOffscreen ? 'rgba(15, 23, 42, 0.90)' : 'rgba(15, 23, 42, 0.84)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.lineWidth = isOffscreen ? 1.8 : 1.1;
             drawRoundedPill(tx, ty, boxW, boxH, radiusCorner);
             ctx.fill();
             ctx.stroke();
 
             ctx.fillStyle = '#FFFFFF';
-            ctx.fillText(txt, tx, ty + fontSize * 0.35);
+            ctx.textAlign = 'center';
+            if (hasCapBox) {
+              ctx.textBaseline = 'alphabetic';
+              const baselineY = ty + (capAscent - capDescent) / 2.0;
+              ctx.fillText(txt, tx + horizShift, baselineY);
+            } else {
+              ctx.textBaseline = 'middle';
+              ctx.fillText(txt, tx, ty);
+            }
           });
 
           ctx.restore();
@@ -7521,8 +7563,306 @@
       return val;
     }
 
+    function renderPieChartOffscreen2x(liveChart) {
+      if (!liveChart || typeof Chart === 'undefined') return null;
+
+      const compW = 840;
+      const compH = 480;
+      const donutW = 416;
+      const donutH = 460;
+      const dpr = 2;
+
+      const holder = document.createElement('div');
+      holder.style.cssText = `position:fixed;left:-20000px;top:0;width:${donutW}px;height:${donutH}px;pointer-events:none;z-index:-1;background:#FFFFFF;`;
+      const donutCanvas = document.createElement('canvas');
+      donutCanvas.width = donutW;
+      donutCanvas.height = donutH;
+      donutCanvas.style.width = donutW + 'px';
+      donutCanvas.style.height = donutH + 'px';
+      holder.appendChild(donutCanvas);
+      document.body.appendChild(holder);
+
+      let tempChart = null;
+      try {
+        const chartType = liveChart.config.type || 'doughnut';
+        const clonedLabels = Array.isArray(liveChart.data.labels) ? [...liveChart.data.labels] : [];
+        const clonedDatasets = (liveChart.data.datasets || []).map((ds, idx) => {
+          const copy = {
+            ...ds,
+            data: Array.isArray(ds.data) ? [...ds.data] : []
+          };
+          if (Array.isArray(ds.backgroundColor)) copy.backgroundColor = [...ds.backgroundColor];
+          copy.borderColor = '#FFFFFF';
+          copy.borderWidth = 3.5;
+          if (typeof liveChart.isDatasetVisible === 'function') {
+            copy.hidden = !liveChart.isDatasetVisible(idx);
+          }
+          return copy;
+        });
+
+        const whiteBgPlugin = {
+          id: 'deckWhiteBg',
+          beforeDraw(chartInstance) {
+            const c = chartInstance.ctx;
+            c.save();
+            c.globalCompositeOperation = 'destination-over';
+            c.fillStyle = '#FFFFFF';
+            c.fillRect(0, 0, chartInstance.width, chartInstance.height);
+            c.restore();
+          }
+        };
+
+        const customChartPlugins = Array.isArray(liveChart.config.plugins) ? liveChart.config.plugins : [];
+        const rawCutout = (liveChart.config.options && liveChart.config.options.cutout) || '56%';
+
+        tempChart = new Chart(donutCanvas.getContext('2d'), {
+          type: chartType,
+          data: { labels: clonedLabels, datasets: clonedDatasets },
+          options: {
+            responsive: false,
+            maintainAspectRatio: false,
+            animation: false,
+            devicePixelRatio: dpr,
+            cutout: rawCutout,
+            layout: { padding: 34 },
+            plugins: {
+              legend: { display: false },
+              tooltip: { enabled: false }
+            }
+          },
+          plugins: [whiteBgPlugin, ...customChartPlugins]
+        });
+
+        if (typeof liveChart.getDataVisibility === 'function' && typeof tempChart.toggleDataVisibility === 'function') {
+          let changedVis = false;
+          clonedLabels.forEach((_, idx) => {
+            if (!liveChart.getDataVisibility(idx)) {
+              tempChart.toggleDataVisibility(idx);
+              changedVis = true;
+            }
+          });
+          if (changedVis) tempChart.update('none');
+        }
+
+        // Canvas compuesto final 2x (1680 x 960 px, proporción 1.75:1 óptima para slide 16:9, 1x2 y 2x2)
+        const compCanvas = document.createElement('canvas');
+        compCanvas.width = compW * dpr;
+        compCanvas.height = compH * dpr;
+        const cctx = compCanvas.getContext('2d');
+        cctx.scale(dpr, dpr);
+
+        cctx.fillStyle = '#FFFFFF';
+        cctx.fillRect(0, 0, compW, compH);
+        cctx.drawImage(donutCanvas, 8, 10, donutW, donutH);
+
+        // Construir tarjetas ejecutivas de leyenda y valores en el panel derecho
+        const ds0 = clonedDatasets[0] || { data: [], backgroundColor: [] };
+        const visibleItems = [];
+        let visibleTotal = 0;
+
+        clonedLabels.forEach((rawLbl, idx) => {
+          const isVis = (typeof liveChart.getDataVisibility === 'function') ? liveChart.getDataVisibility(idx) : true;
+          if (!isVis) return;
+          const lblStr = String(rawLbl || '');
+          const sepIdx = lblStr.indexOf(': ');
+          const catName = sepIdx >= 0 ? lblStr.slice(0, sepIdx).trim() : lblStr.trim();
+          const valText = sepIdx >= 0 ? lblStr.slice(sepIdx + 2).trim() : '';
+          const rawVal = Math.max(0, Number(ds0.data[idx]) || 0);
+          const color = (Array.isArray(ds0.backgroundColor) ? ds0.backgroundColor[idx] : ds0.backgroundColor) || '#4183CA';
+          visibleTotal += rawVal;
+          visibleItems.push({ catName, valText, rawVal, color });
+        });
+
+        const drawRectPath = (c, x, y, w, h, r) => {
+          const rr = Math.min(r, w / 2, h / 2);
+          c.beginPath();
+          c.moveTo(x + rr, y);
+          c.lineTo(x + w - rr, y);
+          c.quadraticCurveTo(x + w, y, x + w, y + rr);
+          c.lineTo(x + w, y + h - rr);
+          c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+          c.lineTo(x + rr, y + h);
+          c.quadraticCurveTo(x, y + h, x, y + h - rr);
+          c.lineTo(x, y + rr);
+          c.quadraticCurveTo(x, y, x + rr, y);
+          c.closePath();
+        };
+
+        const drawOpticallyCentered = (c, text, x, centerY, align = 'left', refSample = '80%') => {
+          c.textAlign = align;
+          const refM = (typeof c.measureText === 'function' ? c.measureText(refSample) : null) || {};
+          if (typeof refM.actualBoundingBoxAscent === 'number' && refM.actualBoundingBoxAscent > 0) {
+            c.textBaseline = 'alphabetic';
+            const asc = refM.actualBoundingBoxAscent;
+            const desc = typeof refM.actualBoundingBoxDescent === 'number' ? refM.actualBoundingBoxDescent : 0;
+            c.fillText(text, x, centerY + (asc - desc) / 2.0);
+          } else {
+            c.textBaseline = 'middle';
+            c.fillText(text, x, centerY);
+          }
+        };
+
+        if (visibleItems.length > 0) {
+          const n = visibleItems.length;
+          const cardX = 432;
+          const cardW = 392;
+          const sampleVal = (visibleItems.find(it => it.valText) || {}).valText || '';
+          let totalValueLabel = '';
+
+          if (/mil\s*M$/i.test(sampleVal)) {
+            const um = sampleVal.match(/^([^\d\-]+)\s*/);
+            const unitSym = um ? um[1].trim() : '$';
+            const bil = visibleTotal / 1000.0;
+            const absB = Math.abs(bil);
+            const digits = (absB > 0 && absB < 0.005) ? 4 : (absB > 0 && absB < 0.05) ? 3 : 2;
+            totalValueLabel = `${unitSym} ${bil.toLocaleString('es-AR', { minimumFractionDigits: digits, maximumFractionDigits: digits })} mil M`;
+          } else if (/aseg\.?$/i.test(sampleVal)) {
+            totalValueLabel = `${Math.round(visibleTotal).toLocaleString('es-AR')} aseg.`;
+          }
+
+          const showTotalBar = !!totalValueLabel && n >= 2;
+          const totalBarH = showTotalBar ? 42 : 0;
+          const totalGap = showTotalBar ? 14 : 0;
+
+          let cardH = 96;
+          let cardGap = 14;
+          let catBaseSize = 18.5;
+          let valBaseSize = 26.5;
+          let pctFontSize = 16;
+
+          if (n <= 2) {
+            cardH = 104;
+            cardGap = 16;
+            catBaseSize = 19.5;
+            valBaseSize = 28;
+            pctFontSize = 16.5;
+          } else if (n === 3) {
+            cardH = 92;
+            cardGap = 13;
+            catBaseSize = 18;
+            valBaseSize = 25.5;
+            pctFontSize = 15.5;
+          } else {
+            cardGap = 10;
+            cardH = Math.max(58, Math.floor((436 - totalBarH - totalGap - (n - 1) * cardGap) / n));
+            catBaseSize = 15.5;
+            valBaseSize = 21;
+            pctFontSize = 14;
+          }
+
+          const stackH = n * cardH + (n - 1) * cardGap + totalGap + totalBarH;
+          let curY = Math.max(16, Math.round((compH - stackH) / 2));
+
+          visibleItems.forEach((it) => {
+            const pct = visibleTotal > 0 ? (it.rawVal / visibleTotal) * 100.0 : 0;
+            const pctTxt = it.rawVal <= 0
+              ? '0,0%'
+              : (pct < 0.05 ? '<0,1%' : `${pct.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`);
+
+            // Fondo de tarjeta + franja lateral de color recortada a los bordes redondeados
+            cctx.save();
+            drawRectPath(cctx, cardX, curY, cardW, cardH, 10);
+            cctx.fillStyle = '#F8FAFC';
+            cctx.fill();
+            cctx.clip();
+            cctx.fillStyle = it.color;
+            cctx.fillRect(cardX, curY, 9, cardH);
+            cctx.restore();
+
+            drawRectPath(cctx, cardX, curY, cardW, cardH, 10);
+            cctx.strokeStyle = '#CBD5E1';
+            cctx.lineWidth = 1.5;
+            cctx.stroke();
+
+            const topCenterY = curY + cardH * 0.31;
+            const botCenterY = curY + cardH * 0.71;
+
+            // Píldora de % en esquina superior derecha de la tarjeta (centrada ópticamente)
+            cctx.font = `700 ${pctFontSize}px "JetBrains Mono", monospace`;
+            const pctCapM = (typeof cctx.measureText === 'function' ? cctx.measureText('80%') : null) || {};
+            const pctCapH = (typeof pctCapM.actualBoundingBoxAscent === 'number' && pctCapM.actualBoundingBoxAscent > 0)
+              ? (pctCapM.actualBoundingBoxAscent + (pctCapM.actualBoundingBoxDescent || 0))
+              : (pctFontSize * 0.74);
+            const pctTxtW = (cctx.measureText(pctTxt)?.width || (pctTxt.length * pctFontSize * 0.62));
+            const pillW = Math.ceil(pctTxtW + 16);
+            const pillH = Math.ceil(pctCapH + 10);
+            const pillRight = cardX + cardW - 14;
+            const pillX = pillRight - pillW;
+            const pillY = Math.round(topCenterY - pillH / 2);
+
+            drawRectPath(cctx, pillX, pillY, pillW, pillH, 6);
+            cctx.fillStyle = it.rawVal > 0 ? '#0F172A' : '#E2E8F0';
+            cctx.fill();
+
+            cctx.fillStyle = it.rawVal > 0 ? '#FFFFFF' : '#64748B';
+            drawOpticallyCentered(cctx, pctTxt, pillX + pillW / 2, pillY + pillH / 2, 'center', '80%');
+
+            // Nombre de categoría (fila superior izquierda)
+            const catLeft = cardX + 21;
+            const maxCatW = Math.max(80, pillX - 10 - catLeft);
+            let catSize = catBaseSize;
+            cctx.font = `600 ${catSize}px Sora, -apple-system, BlinkMacSystemFont, sans-serif`;
+            const rawCatW = cctx.measureText(it.catName)?.width || 0;
+            if (rawCatW > maxCatW) {
+              catSize = Math.max(12, +(catSize * (maxCatW / rawCatW)).toFixed(1));
+              cctx.font = `600 ${catSize}px Sora, -apple-system, BlinkMacSystemFont, sans-serif`;
+            }
+            cctx.fillStyle = '#334155';
+            drawOpticallyCentered(cctx, it.catName, catLeft, topCenterY, 'left', 'HT0');
+
+            // Valor destacado en mil M / aseg. (fila inferior)
+            const dispVal = it.valText || String(it.rawVal);
+            const maxValW = cardW - 35;
+            let valSize = valBaseSize;
+            cctx.font = `800 ${valSize}px "JetBrains Mono", monospace`;
+            const rawValW = cctx.measureText(dispVal)?.width || 0;
+            if (rawValW > maxValW) {
+              valSize = Math.max(15, +(valSize * (maxValW / rawValW)).toFixed(1));
+              cctx.font = `800 ${valSize}px "JetBrains Mono", monospace`;
+            }
+            cctx.fillStyle = it.rawVal > 0 ? '#0F172A' : '#64748B';
+            drawOpticallyCentered(cctx, dispVal, catLeft, botCenterY, 'left', '80%');
+
+            curY += cardH + cardGap;
+          });
+
+          if (showTotalBar) {
+            const totY = curY - cardGap + totalGap;
+            drawRectPath(cctx, cardX, totY, cardW, totalBarH, 9);
+            cctx.fillStyle = '#F1F5F9';
+            cctx.fill();
+            cctx.strokeStyle = '#CBD5E1';
+            cctx.lineWidth = 1.5;
+            cctx.stroke();
+
+            const totCenterY = totY + totalBarH / 2;
+            cctx.font = '700 14px Sora, -apple-system, BlinkMacSystemFont, sans-serif';
+            cctx.fillStyle = '#475569';
+            drawOpticallyCentered(cctx, 'TOTAL', cardX + 18, totCenterY, 'left', 'HT0');
+
+            cctx.font = '800 19.5px "JetBrains Mono", monospace';
+            cctx.fillStyle = '#0F172A';
+            drawOpticallyCentered(cctx, totalValueLabel, cardX + cardW - 16, totCenterY, 'right', '80%');
+          }
+        }
+
+        return compCanvas.toDataURL('image/png', 1.0);
+      } catch (err) {
+        console.warn('[DeckBuilder] Fallback en renderPieChartOffscreen2x:', err);
+        return null;
+      } finally {
+        try { if (tempChart) tempChart.destroy(); } catch (e) {}
+        if (holder.parentNode) holder.parentNode.removeChild(holder);
+      }
+    }
+
     function renderLiveChartOffscreen2x(liveChart, logicalW = 1080, logicalH = 480) {
       if (!liveChart || typeof Chart === 'undefined') return null;
+
+      const chartTypeCheck = (liveChart.config && liveChart.config.type) || 'bar';
+      if (chartTypeCheck === 'doughnut' || chartTypeCheck === 'pie') {
+        return renderPieChartOffscreen2x(liveChart);
+      }
 
       const holder = document.createElement('div');
       holder.style.cssText = `position:fixed;left:-20000px;top:0;width:${logicalW}px;height:${logicalH}px;pointer-events:none;z-index:-1;background:#FFFFFF;`;
@@ -7754,6 +8094,8 @@
       deckState.items.push({
         uid: makeDeckUid(),
         type: 'chart',
+        canvasId: canvasId,
+        pieLayoutVer: isPie ? 2 : 0,
         title: slideTitle,
         titleEdited: false,
         groupTitle: '',
@@ -9295,8 +9637,51 @@
       }, 550);
     }
 
+    function upgradeLegacyPieDeckSnapshots() {
+      if (!Array.isArray(deckState.items) || deckState.items.length === 0) return;
+      const legacyTitleMap = {
+        'primas genuinas por producto': 'pie-primas-prod',
+        'primas brutas por producto': 'pie-primas-prod',
+        'composición de rentas por producto': 'pie-rentas-prod',
+        'rentas por producto': 'pie-rentas-prod',
+        'compromisos técnicos por etapa (ahorro vs rentas)': 'pie-ct-etapa',
+        'ct por etapa': 'pie-ct-etapa',
+        'compromisos técnicos por moneda': 'pie-ct-moneda',
+        'ct por moneda': 'pie-ct-moneda',
+        'composición de compromisos técnicos por segmento': 'pie-ct-seg',
+        'compromisos técnicos por segmento': 'pie-ct-seg',
+        'primas genuinas por segmento': 'pie-primas-seg',
+        'primas brutas por segmento': 'pie-primas-seg',
+        'composición de asegurados por segmento': 'pie-aseg-seg',
+        'asegurados por segmento': 'pie-aseg-seg'
+      };
+      let upgraded = false;
+      deckState.items.forEach(it => {
+        if (!it || it.type !== 'chart') return;
+        if (Number(it.pieLayoutVer) >= 2) return;
+        const normTitle = String(it.title || '').trim().toLowerCase();
+        const pieId = (it.canvasId && String(it.canvasId).startsWith('pie-'))
+          ? it.canvasId
+          : legacyTitleMap[normTitle];
+        if (!pieId || !CHART_GLOBAL_MAP[pieId]) return;
+        const liveChart = CHART_GLOBAL_MAP[pieId]();
+        if (!liveChart) return;
+        const freshUrl = renderPieChartOffscreen2x(liveChart);
+        if (freshUrl) {
+          it.imageDataUrl = freshUrl;
+          it.canvasId = pieId;
+          it.pieLayoutVer = 2;
+          upgraded = true;
+        }
+      });
+      if (upgraded) {
+        saveDeckToStorage(true);
+      }
+    }
+
     function initDeckBuilder() {
       loadDeckFromStorage();
+      upgradeLegacyPieDeckSnapshots();
       updateDeckBadgeCount();
       renderDeckDrawer();
 
