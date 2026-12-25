@@ -492,15 +492,23 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .deck-slide-title.title-compact {
+      font-size: 11pt;
+      line-height: 1.16;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
 
     .deck-slide-body {
       flex: 1 1 auto;
       min-height: 0;
-      padding: 6mm 9mm 4.5mm;
+      padding: 5mm 8.5mm 4mm;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 3mm;
+      gap: 2.8mm;
       overflow: hidden;
       background: #ffffff !important;
     }
@@ -514,7 +522,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3mm;
+      gap: 2.5mm;
       background: #ffffff !important;
     }
     .deck-chart-stage img {
@@ -536,8 +544,10 @@
     }
     .deck-slide-notes .chart-info-note {
       margin: 0;
-      font-size: 7.5pt;
-      padding: 3px 8px;
+      font-size: 9.5pt;
+      font-weight: 500;
+      line-height: 1.32;
+      padding: 4.5px 11px;
       background: #eef4fb !important;
       border: 1px solid #b6d0ee !important;
       color: #1f4a7c !important;
@@ -577,24 +587,25 @@
       display: flex;
       flex-direction: column;
       background: #ffffff !important;
-      border: 1.2px solid #dfe1e8 !important;
+      border: 1.3px solid #dfe1e8 !important;
       border-radius: 8px;
-      padding: 2.2mm 3mm;
+      padding: 2.4mm 3.2mm;
       box-sizing: border-box;
     }
     .deck-chart-cell-hdr {
       flex-shrink: 0;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 2mm;
       border-bottom: 1px solid #eef0f4;
-      padding-bottom: 1.2mm;
+      padding-bottom: 1.4mm;
       margin-bottom: 1.5mm;
       min-width: 0;
     }
     .deck-chart-cell-accent {
-      width: 3px;
-      height: 11px;
+      width: 3.5px;
+      height: 13px;
+      margin-top: 1.5px;
       border-radius: 2px;
       background: #e20039 !important;
       flex-shrink: 0;
@@ -602,16 +613,19 @@
     .deck-chart-cell-title {
       margin: 0;
       font-family: 'Sora', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 8.6pt;
+      font-size: 9.3pt;
       font-weight: 700;
       color: #30302d !important;
-      line-height: 1.2;
-      white-space: nowrap;
+      line-height: 1.24;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
     }
     .deck-chart-grid.chart-layout-2 .deck-chart-cell-title {
-      font-size: 9.6pt;
+      font-size: 10.5pt;
+      line-height: 1.25;
     }
     .deck-chart-cell-img-wrap {
       position: relative;
@@ -630,17 +644,24 @@
     }
     .deck-chart-cell-note {
       flex-shrink: 0;
-      margin-top: 1.2mm;
-      font-size: 6.5pt;
-      line-height: 1.25;
-      padding: 2px 6px;
+      margin-top: 1.4mm;
+      font-size: 8.1pt;
+      font-weight: 600;
+      line-height: 1.28;
+      padding: 3.5px 8px;
       background: #eef4fb !important;
       border: 1px solid #b6d0ee !important;
       color: #1f4a7c !important;
-      border-radius: 4px;
-      white-space: nowrap;
+      border-radius: 5px;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
+    }
+    .deck-chart-grid.chart-layout-2 .deck-chart-cell-note {
+      font-size: 9.2pt;
+      padding: 4.5px 10px;
     }
 
     /* TARJETAS KPI EN SLIDE (MÁX 4 POR SLIDE: 1x1, 1x2 AMPLIADA, 2x2) */
@@ -655,12 +676,12 @@
       background: #ffffff !important;
       box-shadow: none !important;
       border: 1.5px solid #d4d6de !important;
-      border-top: 4px solid #e20039 !important;
+      border-top: 4.5px solid #e20039 !important;
       border-radius: 10px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       height: 100%;
       min-height: 0;
       box-sizing: border-box;
@@ -674,10 +695,10 @@
 
     .deck-kpi-stage .kpi-label,
     .deck-thumb-html-inner .kpi-label {
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.03em;
-      color: #666661 !important;
+      color: #575752 !important;
       padding-right: 0;
       line-height: 1.25;
     }
@@ -693,41 +714,41 @@
     }
     .deck-kpi-stage .kpi-sub,
     .deck-thumb-html-inner .kpi-sub {
-      color: #666661 !important;
+      color: #575752 !important;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
       font-variant-numeric: tabular-nums;
-      padding-top: 6px;
-      border-top: 1px solid #f0f0f4;
+      padding-top: 8px;
+      border-top: 1px solid #ebebf0;
     }
 
     .deck-kpi-stage.kpi-layout-1 {
       flex: 1 1 auto;
       min-height: 0;
-      max-height: 98mm;
+      max-height: 112mm;
       margin: auto 0;
-      grid-template-columns: minmax(0, 195mm);
+      grid-template-columns: minmax(0, 220mm);
       justify-content: center;
     }
-    .deck-kpi-stage.kpi-layout-1 .kpi-card { padding: 26px 32px; }
-    .deck-kpi-stage.kpi-layout-1 .kpi-label { font-size: 13.5pt; }
-    .deck-kpi-stage.kpi-layout-1 .kpi-value { font-size: 38pt; }
-    .deck-kpi-stage.kpi-layout-1 .kpi-sub { font-size: 12.5pt; }
+    .deck-kpi-stage.kpi-layout-1 .kpi-card { padding: 30px 38px; }
+    .deck-kpi-stage.kpi-layout-1 .kpi-label { font-size: 16pt; }
+    .deck-kpi-stage.kpi-layout-1 .kpi-value { font-size: 44pt; }
+    .deck-kpi-stage.kpi-layout-1 .kpi-sub { font-size: 14.5pt; }
 
     .deck-kpi-stage.kpi-layout-2 {
       flex: 1 1 auto;
       min-height: 0;
-      max-height: 104mm;
+      max-height: 110mm;
       margin: auto 0;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .deck-kpi-stage.kpi-layout-2 .kpi-card { padding: 22px 26px; }
-    .deck-kpi-stage.kpi-layout-2 .kpi-label { font-size: 12.5pt; }
-    .deck-kpi-stage.kpi-layout-2 .kpi-value { font-size: 32pt; }
-    .deck-kpi-stage.kpi-layout-2 .kpi-sub { font-size: 11.5pt; }
+    .deck-kpi-stage.kpi-layout-2 .kpi-card { padding: 26px 30px; }
+    .deck-kpi-stage.kpi-layout-2 .kpi-label { font-size: 14.5pt; }
+    .deck-kpi-stage.kpi-layout-2 .kpi-value { font-size: 36pt; }
+    .deck-kpi-stage.kpi-layout-2 .kpi-sub { font-size: 13.5pt; }
 
     /* Cuadrícula 2×2 cuando haya 3 o 4 tarjetas */
     .deck-kpi-stage.kpi-layout-3,
@@ -737,27 +758,32 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: repeat(2, minmax(0, 1fr));
     }
+    .deck-kpi-stage.kpi-layout-3 > .kpi-card:nth-child(3) {
+      grid-column: 1 / -1;
+      width: calc(50% - 2.5mm);
+      justify-self: center;
+    }
     .deck-kpi-stage.kpi-layout-3 .kpi-card,
-    .deck-kpi-stage.kpi-layout-4 .kpi-card { padding: 18px 24px; }
+    .deck-kpi-stage.kpi-layout-4 .kpi-card { padding: 20px 26px; }
     .deck-kpi-stage.kpi-layout-3 .kpi-label,
-    .deck-kpi-stage.kpi-layout-4 .kpi-label { font-size: 11.5pt; }
+    .deck-kpi-stage.kpi-layout-4 .kpi-label { font-size: 13pt; }
     .deck-kpi-stage.kpi-layout-3 .kpi-value,
-    .deck-kpi-stage.kpi-layout-4 .kpi-value { font-size: 28pt; }
+    .deck-kpi-stage.kpi-layout-4 .kpi-value { font-size: 30.5pt; }
     .deck-kpi-stage.kpi-layout-3 .kpi-sub,
-    .deck-kpi-stage.kpi-layout-4 .kpi-sub { font-size: 10.5pt; }
+    .deck-kpi-stage.kpi-layout-4 .kpi-sub { font-size: 12.2pt; }
 
     /* Miniatura KPI dentro de .deck-thumb-html-inner (960×544px) */
     .deck-thumb-html-inner .deck-kpi-stage { flex: 1 1 auto; gap: 16px; }
     .deck-thumb-html-inner .kpi-card { padding: 18px 22px; }
-    .deck-thumb-html-inner .kpi-label { font-size: 15px; }
-    .deck-thumb-html-inner .kpi-value { font-size: 34px; }
-    .deck-thumb-html-inner .kpi-sub { font-size: 13px; }
+    .deck-thumb-html-inner .kpi-label { font-size: 16px; }
+    .deck-thumb-html-inner .kpi-value { font-size: 36px; }
+    .deck-thumb-html-inner .kpi-sub { font-size: 14px; }
 
-    /* TABLA EN SLIDE (ESTILO data-table DE BALANCES MERCADO ASEGURADOR) */
+    /* TABLA EN SLIDE (ESCALA TIPOGRAFICA PROPORTIONAL SEGÚN COLUMNAS Y FILAS) */
     .deck-table-stage {
       width: 100%;
-      border: 1px solid #e4e4e8;
-      border-radius: 6px;
+      border: 1.2px solid #dcdce2;
+      border-radius: 7px;
       overflow: hidden;
       background: #ffffff !important;
     }
@@ -766,27 +792,27 @@
       table-layout: auto !important;
       border-collapse: collapse;
       font-family: 'Sora', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 7.8pt;
+      font-size: 10pt;
       background: #ffffff !important;
       color: #30302d !important;
     }
     .deck-table-stage table.data-table th,
     .deck-table-stage table.data-table td {
-      padding: 3.5px 6px;
-      line-height: 1.22;
+      padding: 6px 10px;
+      line-height: 1.26;
     }
     .deck-table-stage table.data-table thead th {
-      background: #f8f8fa !important;
-      color: #666661 !important;
-      font-size: 7.2pt;
+      background: #f5f6f9 !important;
+      color: #4b4b46 !important;
+      font-size: 8.9pt;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.015em;
-      border-bottom: 2px solid #e4e4e8;
+      letter-spacing: 0.02em;
+      border-bottom: 2px solid #dcdce2;
       white-space: normal;
     }
     .deck-table-stage table.data-table tbody tr {
-      border-bottom: 1px solid #f0f0f4;
+      border-bottom: 1px solid #ececf2;
       page-break-inside: avoid;
       break-inside: avoid;
       background: #ffffff !important;
@@ -809,21 +835,63 @@
     }
     .deck-table-stage table.data-table tbody tr.row-total td,
     .deck-table-stage table.data-table tfoot td {
-      background: #f4f4f7 !important;
-      color: #30302d !important;
+      background: #f1f3f7 !important;
+      color: #18181b !important;
       font-weight: 700 !important;
-      border-top: 2px solid #d1d1d8 !important;
+      border-top: 2px solid #c8cad4 !important;
       white-space: nowrap;
     }
+    /* Nivel 1: Tablas ejecutivas compactas (<= 6 columnas y <= 8 filas) */
+    .deck-table-stage.table-tier-spacious table.data-table {
+      font-size: 11.4pt;
+    }
+    .deck-table-stage.table-tier-spacious table.data-table thead th {
+      font-size: 10pt;
+    }
+    .deck-table-stage.table-tier-spacious table.data-table th,
+    .deck-table-stage.table-tier-spacious table.data-table td {
+      padding: 9px 13px;
+      line-height: 1.32;
+    }
+    /* Nivel 2b: Tablas de 7 a 9 columnas con pocas filas (<= 8 filas) */
+    .deck-table-stage.table-tier-medium-spacious table.data-table {
+      font-size: 9.8pt;
+    }
+    .deck-table-stage.table-tier-medium-spacious table.data-table thead th {
+      font-size: 8.6pt;
+    }
+    .deck-table-stage.table-tier-medium-spacious table.data-table th,
+    .deck-table-stage.table-tier-medium-spacious table.data-table td {
+      padding: 7px 8.5px;
+      line-height: 1.28;
+    }
+    /* Nivel 3: Tablas de 8 a 9 columnas (ej. Tasas y Spreads 12m + totales) */
+    .deck-table-stage.table-tier-medium table.data-table {
+      font-size: 9pt;
+    }
+    .deck-table-stage.table-tier-medium table.data-table thead th {
+      font-size: 8pt;
+    }
+    .deck-table-stage.table-tier-medium table.data-table th,
+    .deck-table-stage.table-tier-medium table.data-table td {
+      padding: 5px 7px;
+      line-height: 1.24;
+    }
+    /* Nivel 4: Matrices anchas (>= 10 columnas, ej. Serie Histórica Completa) */
+    .deck-table-stage.table-tier-wide table.data-table,
     .deck-table-stage.dense-cols table.data-table {
-      font-size: 7pt;
+      font-size: 8.2pt;
     }
+    .deck-table-stage.table-tier-wide table.data-table thead th,
     .deck-table-stage.dense-cols table.data-table thead th {
-      font-size: 6.5pt;
+      font-size: 7.5pt;
     }
+    .deck-table-stage.table-tier-wide table.data-table th,
+    .deck-table-stage.table-tier-wide table.data-table td,
     .deck-table-stage.dense-cols table.data-table th,
     .deck-table-stage.dense-cols table.data-table td {
-      padding: 2.5px 4px;
+      padding: 4.5px 5.5px;
+      line-height: 1.22;
     }
 
     /* Colores semánticos de Balances Mercado Asegurador */
@@ -845,8 +913,8 @@
       background: #fff7f8 !important;
       border-left: 3.5px solid #e20039 !important;
       border-radius: 4px;
-      padding: 4px 10px;
-      font-size: 8.4pt;
+      padding: 5px 12px;
+      font-size: 9.5pt;
       line-height: 1.35;
       color: #30302d !important;
     }
@@ -864,8 +932,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 7.4pt;
-      color: #666661 !important;
+      font-size: 8.1pt;
+      color: #575752 !important;
       background: #fafafa !important;
     }
 
@@ -1745,7 +1813,7 @@
               </span>
               <div class="flex items-center gap-2">
                 <span id="macro-monthly-period-tag" class="text-[10px] font-mono text-slate-500"></span>
-                <button type="button" onclick="captureChartById(this, 'chart-macro-benchmarks', 'Inflación Mensual (IPC) vs. Variación TC BNA (%) — Evolución Mensual')" class="deck-add-btn deck-add-btn-sm" title="Agregar gráfico mensual a presentación">+</button>
+                <button type="button" onclick="captureChartById(this, 'chart-macro-benchmarks', 'IPC vs. Variación TC BNA (%) — Evolución Mensual')" class="deck-add-btn deck-add-btn-sm" title="Agregar gráfico mensual a presentación">+</button>
               </div>
             </div>
             <div class="h-64 w-full">
@@ -1761,7 +1829,7 @@
               </span>
               <div class="flex items-center gap-1.5">
                 <span id="badge-macro-accum-tag" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold"></span>
-                <button type="button" onclick="captureChartById(this, 'chart-macro-accum', 'Inflación (IPC) vs. Tipo de Cambio BNA — Variación Acumulada')" class="deck-add-btn deck-add-btn-sm" title="Agregar gráfico acumulado a presentación">+</button>
+                <button type="button" onclick="captureChartById(this, 'chart-macro-accum', 'IPC vs. Tipo de Cambio BNA — Variación Acumulada')" class="deck-add-btn deck-add-btn-sm" title="Agregar gráfico acumulado a presentación">+</button>
               </div>
             </div>
             <div class="h-44 w-full">
@@ -3598,7 +3666,7 @@
           const isOffscreen = !chart.canvas || !chart.canvas.id;
           const isDark = isOffscreen ? false : document.documentElement.classList.contains('dark');
           const chartLogicalW = Number(chart.width) || 0;
-          const fontSize = isOffscreen ? (chartLogicalW >= 750 ? 18 : 15) : 11.5;
+          const fontSize = isOffscreen ? (chartLogicalW >= 500 ? 22.5 : 18) : 11.5;
 
           ctx.save();
           ctx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
@@ -4526,6 +4594,7 @@
           },
           options: {
             responsive: true, maintainAspectRatio: false,
+            layout: { padding: { top: 24 } },
             plugins: {
               legend: { display: false },
               tooltip: {
@@ -4535,10 +4604,11 @@
               }
             },
             scales: {
-              x: { grid: { display: false }, ticks: { color: isDark ? '#94A3B8' : '#475569', font: { family: 'Sora', size: 10 } } },
+              x: { grid: { display: false }, ticks: { color: isDark ? '#94A3B8' : '#475569', font: { family: 'Sora', size: 10.5, weight: '600' } } },
               y: { grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' }, ticks: { color: isDark ? '#94A3B8' : '#475569', callback: v => fmtAxisPctTick(v, true) } }
             }
-          }
+          },
+          plugins: [makeRatesBarLabelsPlugin(1)]
         });
       }
     }
@@ -7286,8 +7356,21 @@
         try {
           localStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(deckState));
         } catch (e) {
-          console.warn('[DeckBuilder] Advertencia al guardar en localStorage (cuota o permisos):', e);
-          showDeckToast('Aviso: límite de almacenamiento local alcanzado (se mantiene en sesión)');
+          // Si supera cuota por variantes multi-layout 2x, guardar copia compacta preservando variantes en memoria
+          try {
+            const compactState = {
+              ...deckState,
+              items: (deckState.items || []).map(it => {
+                if (!it || it.type !== 'chart') return it;
+                const { imageDataUrl2, imageDataUrl4, ...rest } = it;
+                return rest;
+              })
+            };
+            localStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(compactState));
+          } catch (e2) {
+            console.warn('[DeckBuilder] Advertencia al guardar en localStorage (cuota o permisos):', e2);
+            showDeckToast('Aviso: límite de almacenamiento local alcanzado (se mantiene en sesión)');
+          }
         }
       };
       if (immediate) {
@@ -7576,13 +7659,15 @@
       return val;
     }
 
-    function renderPieChartOffscreen2x(liveChart) {
+    function renderPieChartOffscreen2x(liveChart, slotMode = 'single') {
       if (!liveChart || typeof Chart === 'undefined') return null;
 
-      const compW = 840;
-      const compH = 480;
-      const donutW = 416;
-      const donutH = 460;
+      const isVerticalGrid2 = (slotMode === 'grid2');
+      const isCompactGrid4 = (slotMode === 'grid4');
+      const compW = isVerticalGrid2 ? 640 : (isCompactGrid4 ? 860 : 900);
+      const compH = isVerticalGrid2 ? 530 : (isCompactGrid4 ? 365 : 465);
+      const donutW = isVerticalGrid2 ? 600 : (isCompactGrid4 ? 352 : 436);
+      const donutH = isVerticalGrid2 ? 276 : (isCompactGrid4 ? 348 : 445);
       const dpr = 2;
 
       const holder = document.createElement('div');
@@ -7637,7 +7722,7 @@
             animation: false,
             devicePixelRatio: dpr,
             cutout: rawCutout,
-            layout: { padding: 34 },
+            layout: { padding: isVerticalGrid2 ? 24 : (isCompactGrid4 ? 26 : 32) },
             plugins: {
               legend: { display: false },
               tooltip: { enabled: false }
@@ -7657,7 +7742,6 @@
           if (changedVis) tempChart.update('none');
         }
 
-        // Canvas compuesto final 2x (1680 x 960 px, proporción 1.75:1 óptima para slide 16:9, 1x2 y 2x2)
         const compCanvas = document.createElement('canvas');
         compCanvas.width = compW * dpr;
         compCanvas.height = compH * dpr;
@@ -7666,9 +7750,12 @@
 
         cctx.fillStyle = '#FFFFFF';
         cctx.fillRect(0, 0, compW, compH);
-        cctx.drawImage(donutCanvas, 8, 10, donutW, donutH);
+        if (isVerticalGrid2) {
+          cctx.drawImage(donutCanvas, Math.round((compW - donutW) / 2), 4, donutW, donutH);
+        } else {
+          cctx.drawImage(donutCanvas, 8, Math.round((compH - donutH) / 2), donutW, donutH);
+        }
 
-        // Construir tarjetas ejecutivas de leyenda y valores en el panel derecho
         const ds0 = clonedDatasets[0] || { data: [], backgroundColor: [] };
         const visibleItems = [];
         let visibleTotal = 0;
@@ -7717,8 +7804,6 @@
 
         if (visibleItems.length > 0) {
           const n = visibleItems.length;
-          const cardX = 432;
-          const cardW = 392;
           const sampleVal = (visibleItems.find(it => it.valText) || {}).valText || '';
           let totalValueLabel = '';
 
@@ -7734,128 +7819,228 @@
           }
 
           const showTotalBar = !!totalValueLabel && n >= 2;
-          const totalBarH = showTotalBar ? 42 : 0;
-          const totalGap = showTotalBar ? 14 : 0;
 
-          let cardH = 96;
-          let cardGap = 14;
-          let catBaseSize = 18.5;
-          let valBaseSize = 26.5;
-          let pctFontSize = 16;
+          if (isVerticalGrid2) {
+            // Composición vertical 1.21:1 para grilla 1x2: anillo arriba + filas ejecutivas anchas abajo sin espacio muerto
+            const cardX = 20;
+            const cardW = compW - 40;
+            const availBotH = compH - 284;
+            const totalBarH = showTotalBar ? 38 : 0;
+            const totalGap = showTotalBar ? 10 : 0;
+            const cardGap = n <= 2 ? 12 : 9;
+            const cardH = Math.min(68, Math.max(46, Math.floor((availBotH - totalBarH - totalGap - (n - 1) * cardGap) / n)));
+            const stackH = n * cardH + (n - 1) * cardGap + totalGap + totalBarH;
+            let curY = 282 + Math.max(0, Math.round((availBotH - stackH) / 2));
 
-          if (n <= 2) {
-            cardH = 104;
-            cardGap = 16;
-            catBaseSize = 19.5;
-            valBaseSize = 28;
-            pctFontSize = 16.5;
-          } else if (n === 3) {
-            cardH = 92;
-            cardGap = 13;
-            catBaseSize = 18;
-            valBaseSize = 25.5;
-            pctFontSize = 15.5;
+            visibleItems.forEach((it) => {
+              const pct = visibleTotal > 0 ? (it.rawVal / visibleTotal) * 100.0 : 0;
+              const pctTxt = it.rawVal <= 0
+                ? '0,0%'
+                : (pct < 0.05 ? '<0,1%' : `${pct.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`);
+
+              cctx.save();
+              drawRectPath(cctx, cardX, curY, cardW, cardH, 9);
+              cctx.fillStyle = '#F8FAFC';
+              cctx.fill();
+              cctx.clip();
+              cctx.fillStyle = it.color;
+              cctx.fillRect(cardX, curY, 9, cardH);
+              cctx.restore();
+
+              drawRectPath(cctx, cardX, curY, cardW, cardH, 9);
+              cctx.strokeStyle = '#CBD5E1';
+              cctx.lineWidth = 1.5;
+              cctx.stroke();
+
+              const midY = curY + cardH / 2;
+
+              // Píldora % a la derecha
+              const pctFs = 16.5;
+              cctx.font = `700 ${pctFs}px "JetBrains Mono", monospace`;
+              const pctTxtW = (cctx.measureText(pctTxt)?.width || (pctTxt.length * pctFs * 0.62));
+              const pillW = Math.ceil(pctTxtW + 16);
+              const pillH = 26;
+              const pillX = cardX + cardW - 14 - pillW;
+              const pillY = Math.round(midY - pillH / 2);
+
+              drawRectPath(cctx, pillX, pillY, pillW, pillH, 6);
+              cctx.fillStyle = it.rawVal > 0 ? '#0F172A' : '#E2E8F0';
+              cctx.fill();
+              cctx.fillStyle = it.rawVal > 0 ? '#FFFFFF' : '#64748B';
+              drawOpticallyCentered(cctx, pctTxt, pillX + pillW / 2, midY, 'center', '80%');
+
+              // Valor en mil M grande justo antes de la píldora %
+              const dispVal = it.valText || String(it.rawVal);
+              const valFs = n <= 2 ? 25 : 23.5;
+              cctx.font = `800 ${valFs}px "JetBrains Mono", monospace`;
+              cctx.fillStyle = it.rawVal > 0 ? '#0F172A' : '#64748B';
+              const valRightX = pillX - 12;
+              const valW = cctx.measureText(dispVal)?.width || (dispVal.length * valFs * 0.6);
+              drawOpticallyCentered(cctx, dispVal, valRightX, midY, 'right', '80%');
+
+              // Nombre de categoría a la izquierda
+              const catLeft = cardX + 20;
+              const maxCatW = Math.max(90, valRightX - valW - 14 - catLeft);
+              let catFs = n <= 2 ? 19.5 : 18.5;
+              cctx.font = `600 ${catFs}px Sora, -apple-system, BlinkMacSystemFont, sans-serif`;
+              const rawCatW = cctx.measureText(it.catName)?.width || 0;
+              if (rawCatW > maxCatW) {
+                catFs = Math.max(13, +(catFs * (maxCatW / rawCatW)).toFixed(1));
+                cctx.font = `600 ${catFs}px Sora, -apple-system, BlinkMacSystemFont, sans-serif`;
+              }
+              cctx.fillStyle = '#334155';
+              drawOpticallyCentered(cctx, it.catName, catLeft, midY, 'left', 'HT0');
+
+              curY += cardH + cardGap;
+            });
+
+            if (showTotalBar) {
+              const totY = curY - cardGap + totalGap;
+              drawRectPath(cctx, cardX, totY, cardW, totalBarH, 8);
+              cctx.fillStyle = '#F1F5F9';
+              cctx.fill();
+              cctx.strokeStyle = '#CBD5E1';
+              cctx.lineWidth = 1.5;
+              cctx.stroke();
+
+              const totMidY = totY + totalBarH / 2;
+              cctx.font = '700 15px Sora, -apple-system, BlinkMacSystemFont, sans-serif';
+              cctx.fillStyle = '#475569';
+              drawOpticallyCentered(cctx, 'TOTAL', cardX + 20, totMidY, 'left', 'HT0');
+
+              cctx.font = '800 21px "JetBrains Mono", monospace';
+              cctx.fillStyle = '#0F172A';
+              drawOpticallyCentered(cctx, totalValueLabel, cardX + cardW - 16, totMidY, 'right', '80%');
+            }
           } else {
-            cardGap = 10;
-            cardH = Math.max(58, Math.floor((436 - totalBarH - totalGap - (n - 1) * cardGap) / n));
-            catBaseSize = 15.5;
-            valBaseSize = 21;
-            pctFontSize = 14;
-          }
+            // Composición horizontal de 2 paneles para 'single' (900x465) y 'grid4' (860x365)
+            const cardX = isCompactGrid4 ? 368 : 454;
+            const cardW = compW - cardX - 16;
+            const totalBarH = showTotalBar ? (isCompactGrid4 ? 38 : 44) : 0;
+            const totalGap = showTotalBar ? (isCompactGrid4 ? 10 : 14) : 0;
 
-          const stackH = n * cardH + (n - 1) * cardGap + totalGap + totalBarH;
-          let curY = Math.max(16, Math.round((compH - stackH) / 2));
+            let cardH = 98;
+            let cardGap = 14;
+            let catBaseSize = 19.5;
+            let valBaseSize = 27.5;
+            let pctFontSize = 16.5;
 
-          visibleItems.forEach((it) => {
-            const pct = visibleTotal > 0 ? (it.rawVal / visibleTotal) * 100.0 : 0;
-            const pctTxt = it.rawVal <= 0
-              ? '0,0%'
-              : (pct < 0.05 ? '<0,1%' : `${pct.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`);
+            if (isCompactGrid4) {
+              cardGap = n <= 2 ? 12 : 9;
+              cardH = Math.min(96, Math.max(58, Math.floor((compH - 22 - totalBarH - totalGap - (n - 1) * cardGap) / n)));
+              catBaseSize = n <= 2 ? 19 : 17.5;
+              valBaseSize = n <= 2 ? 26.5 : 23.5;
+              pctFontSize = 16;
+            } else if (n <= 2) {
+              cardH = 108;
+              cardGap = 16;
+              catBaseSize = 20.5;
+              valBaseSize = 29;
+              pctFontSize = 17.5;
+            } else if (n === 3) {
+              cardH = 94;
+              cardGap = 13;
+              catBaseSize = 19;
+              valBaseSize = 26.5;
+              pctFontSize = 16.5;
+            } else {
+              cardGap = 9;
+              cardH = Math.max(58, Math.floor((compH - 28 - totalBarH - totalGap - (n - 1) * cardGap) / n));
+              catBaseSize = 16;
+              valBaseSize = 22;
+              pctFontSize = 14.5;
+            }
 
-            // Fondo de tarjeta + franja lateral de color recortada a los bordes redondeados
-            cctx.save();
-            drawRectPath(cctx, cardX, curY, cardW, cardH, 10);
-            cctx.fillStyle = '#F8FAFC';
-            cctx.fill();
-            cctx.clip();
-            cctx.fillStyle = it.color;
-            cctx.fillRect(cardX, curY, 9, cardH);
-            cctx.restore();
+            const stackH = n * cardH + (n - 1) * cardGap + totalGap + totalBarH;
+            let curY = Math.max(11, Math.round((compH - stackH) / 2));
 
-            drawRectPath(cctx, cardX, curY, cardW, cardH, 10);
-            cctx.strokeStyle = '#CBD5E1';
-            cctx.lineWidth = 1.5;
-            cctx.stroke();
+            visibleItems.forEach((it) => {
+              const pct = visibleTotal > 0 ? (it.rawVal / visibleTotal) * 100.0 : 0;
+              const pctTxt = it.rawVal <= 0
+                ? '0,0%'
+                : (pct < 0.05 ? '<0,1%' : `${pct.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`);
 
-            const topCenterY = curY + cardH * 0.31;
-            const botCenterY = curY + cardH * 0.71;
+              cctx.save();
+              drawRectPath(cctx, cardX, curY, cardW, cardH, 10);
+              cctx.fillStyle = '#F8FAFC';
+              cctx.fill();
+              cctx.clip();
+              cctx.fillStyle = it.color;
+              cctx.fillRect(cardX, curY, 9, cardH);
+              cctx.restore();
 
-            // Píldora de % en esquina superior derecha de la tarjeta (centrada ópticamente)
-            cctx.font = `700 ${pctFontSize}px "JetBrains Mono", monospace`;
-            const pctCapM = (typeof cctx.measureText === 'function' ? cctx.measureText('80%') : null) || {};
-            const pctCapH = (typeof pctCapM.actualBoundingBoxAscent === 'number' && pctCapM.actualBoundingBoxAscent > 0)
-              ? (pctCapM.actualBoundingBoxAscent + (pctCapM.actualBoundingBoxDescent || 0))
-              : (pctFontSize * 0.74);
-            const pctTxtW = (cctx.measureText(pctTxt)?.width || (pctTxt.length * pctFontSize * 0.62));
-            const pillW = Math.ceil(pctTxtW + 16);
-            const pillH = Math.ceil(pctCapH + 10);
-            const pillRight = cardX + cardW - 14;
-            const pillX = pillRight - pillW;
-            const pillY = Math.round(topCenterY - pillH / 2);
+              drawRectPath(cctx, cardX, curY, cardW, cardH, 10);
+              cctx.strokeStyle = '#CBD5E1';
+              cctx.lineWidth = 1.5;
+              cctx.stroke();
 
-            drawRectPath(cctx, pillX, pillY, pillW, pillH, 6);
-            cctx.fillStyle = it.rawVal > 0 ? '#0F172A' : '#E2E8F0';
-            cctx.fill();
+              const topCenterY = curY + cardH * 0.31;
+              const botCenterY = curY + cardH * 0.72;
 
-            cctx.fillStyle = it.rawVal > 0 ? '#FFFFFF' : '#64748B';
-            drawOpticallyCentered(cctx, pctTxt, pillX + pillW / 2, pillY + pillH / 2, 'center', '80%');
+              cctx.font = `700 ${pctFontSize}px "JetBrains Mono", monospace`;
+              const pctCapM = (typeof cctx.measureText === 'function' ? cctx.measureText('80%') : null) || {};
+              const pctCapH = (typeof pctCapM.actualBoundingBoxAscent === 'number' && pctCapM.actualBoundingBoxAscent > 0)
+                ? (pctCapM.actualBoundingBoxAscent + (pctCapM.actualBoundingBoxDescent || 0))
+                : (pctFontSize * 0.74);
+              const pctTxtW = (cctx.measureText(pctTxt)?.width || (pctTxt.length * pctFontSize * 0.62));
+              const pillW = Math.ceil(pctTxtW + 16);
+              const pillH = Math.ceil(pctCapH + 10);
+              const pillRight = cardX + cardW - 14;
+              const pillX = pillRight - pillW;
+              const pillY = Math.round(topCenterY - pillH / 2);
 
-            // Nombre de categoría (fila superior izquierda)
-            const catLeft = cardX + 21;
-            const maxCatW = Math.max(80, pillX - 10 - catLeft);
-            let catSize = catBaseSize;
-            cctx.font = `600 ${catSize}px Sora, -apple-system, BlinkMacSystemFont, sans-serif`;
-            const rawCatW = cctx.measureText(it.catName)?.width || 0;
-            if (rawCatW > maxCatW) {
-              catSize = Math.max(12, +(catSize * (maxCatW / rawCatW)).toFixed(1));
+              drawRectPath(cctx, pillX, pillY, pillW, pillH, 6);
+              cctx.fillStyle = it.rawVal > 0 ? '#0F172A' : '#E2E8F0';
+              cctx.fill();
+
+              cctx.fillStyle = it.rawVal > 0 ? '#FFFFFF' : '#64748B';
+              drawOpticallyCentered(cctx, pctTxt, pillX + pillW / 2, pillY + pillH / 2, 'center', '80%');
+
+              const catLeft = cardX + 21;
+              const maxCatW = Math.max(80, pillX - 10 - catLeft);
+              let catSize = catBaseSize;
               cctx.font = `600 ${catSize}px Sora, -apple-system, BlinkMacSystemFont, sans-serif`;
-            }
-            cctx.fillStyle = '#334155';
-            drawOpticallyCentered(cctx, it.catName, catLeft, topCenterY, 'left', 'HT0');
+              const rawCatW = cctx.measureText(it.catName)?.width || 0;
+              if (rawCatW > maxCatW) {
+                catSize = Math.max(12.5, +(catSize * (maxCatW / rawCatW)).toFixed(1));
+                cctx.font = `600 ${catSize}px Sora, -apple-system, BlinkMacSystemFont, sans-serif`;
+              }
+              cctx.fillStyle = '#334155';
+              drawOpticallyCentered(cctx, it.catName, catLeft, topCenterY, 'left', 'HT0');
 
-            // Valor destacado en mil M / aseg. (fila inferior)
-            const dispVal = it.valText || String(it.rawVal);
-            const maxValW = cardW - 35;
-            let valSize = valBaseSize;
-            cctx.font = `800 ${valSize}px "JetBrains Mono", monospace`;
-            const rawValW = cctx.measureText(dispVal)?.width || 0;
-            if (rawValW > maxValW) {
-              valSize = Math.max(15, +(valSize * (maxValW / rawValW)).toFixed(1));
+              const dispVal = it.valText || String(it.rawVal);
+              const maxValW = cardW - 35;
+              let valSize = valBaseSize;
               cctx.font = `800 ${valSize}px "JetBrains Mono", monospace`;
+              const rawValW = cctx.measureText(dispVal)?.width || 0;
+              if (rawValW > maxValW) {
+                valSize = Math.max(15.5, +(valSize * (maxValW / rawValW)).toFixed(1));
+                cctx.font = `800 ${valSize}px "JetBrains Mono", monospace`;
+              }
+              cctx.fillStyle = it.rawVal > 0 ? '#0F172A' : '#64748B';
+              drawOpticallyCentered(cctx, dispVal, catLeft, botCenterY, 'left', '80%');
+
+              curY += cardH + cardGap;
+            });
+
+            if (showTotalBar) {
+              const totY = curY - cardGap + totalGap;
+              drawRectPath(cctx, cardX, totY, cardW, totalBarH, 9);
+              cctx.fillStyle = '#F1F5F9';
+              cctx.fill();
+              cctx.strokeStyle = '#CBD5E1';
+              cctx.lineWidth = 1.5;
+              cctx.stroke();
+
+              const totCenterY = totY + totalBarH / 2;
+              cctx.font = `700 ${isCompactGrid4 ? 14 : 15}px Sora, -apple-system, BlinkMacSystemFont, sans-serif`;
+              cctx.fillStyle = '#475569';
+              drawOpticallyCentered(cctx, 'TOTAL', cardX + 18, totCenterY, 'left', 'HT0');
+
+              cctx.font = `800 ${isCompactGrid4 ? 19.5 : 21}px "JetBrains Mono", monospace`;
+              cctx.fillStyle = '#0F172A';
+              drawOpticallyCentered(cctx, totalValueLabel, cardX + cardW - 16, totCenterY, 'right', '80%');
             }
-            cctx.fillStyle = it.rawVal > 0 ? '#0F172A' : '#64748B';
-            drawOpticallyCentered(cctx, dispVal, catLeft, botCenterY, 'left', '80%');
-
-            curY += cardH + cardGap;
-          });
-
-          if (showTotalBar) {
-            const totY = curY - cardGap + totalGap;
-            drawRectPath(cctx, cardX, totY, cardW, totalBarH, 9);
-            cctx.fillStyle = '#F1F5F9';
-            cctx.fill();
-            cctx.strokeStyle = '#CBD5E1';
-            cctx.lineWidth = 1.5;
-            cctx.stroke();
-
-            const totCenterY = totY + totalBarH / 2;
-            cctx.font = '700 14px Sora, -apple-system, BlinkMacSystemFont, sans-serif';
-            cctx.fillStyle = '#475569';
-            drawOpticallyCentered(cctx, 'TOTAL', cardX + 18, totCenterY, 'left', 'HT0');
-
-            cctx.font = '800 19.5px "JetBrains Mono", monospace';
-            cctx.fillStyle = '#0F172A';
-            drawOpticallyCentered(cctx, totalValueLabel, cardX + cardW - 16, totCenterY, 'right', '80%');
           }
         }
 
@@ -7884,12 +8069,12 @@
       return el ? (el.textContent || '').trim() : '';
     }
 
-    function renderLiveChartOffscreen2x(liveChart, logicalW = 1080, logicalH = 480, periodBadgeText = '') {
+    function renderLiveChartOffscreen2x(liveChart, logicalW = 1040, logicalH = 480, periodBadgeText = '', slotMode = 'single') {
       if (!liveChart || typeof Chart === 'undefined') return null;
 
       const chartTypeCheck = (liveChart.config && liveChart.config.type) || 'bar';
       if (chartTypeCheck === 'doughnut' || chartTypeCheck === 'pie') {
-        return renderPieChartOffscreen2x(liveChart);
+        return renderPieChartOffscreen2x(liveChart, slotMode);
       }
 
       const cleanPeriodBadge = (periodBadgeText && String(periodBadgeText).trim()) ? String(periodBadgeText).trim() : '';
@@ -7921,6 +8106,8 @@
           if (isPie) {
             copy.borderColor = '#FFFFFF';
             copy.borderWidth = 3;
+          } else if ((copy.type === 'line' || chartType === 'line') && typeof copy.borderWidth === 'number') {
+            copy.borderWidth = Math.max(2.8, copy.borderWidth);
           }
           if (typeof liveChart.isDatasetVisible === 'function') {
             copy.hidden = !liveChart.isDatasetVisible(idx);
@@ -7932,10 +8119,21 @@
           liveChart.config.plugins.some(p => p && p.id === 'bridgePctLabels');
         const isCompactSummaryBars = !isPie && !isBridgeExport && clonedLabels.length >= 2 && clonedLabels.length <= 5 &&
           (!liveChart.config.options || !liveChart.config.options.plugins || !liveChart.config.options.plugins.legend || liveChart.config.options.plugins.legend.display === false);
+        const hasBarValueLabels = Array.isArray(liveChart.config.plugins) &&
+          liveChart.config.plugins.some(p => p && p.id === 'ratesBarValueLabels');
         const baseOpts = cloneChartOptionsPreservingCallbacks(liveChart.config.options || {});
         const basePad = (baseOpts.layout && baseOpts.layout.padding) || {};
         const hasVisibleLegend = !(baseOpts.plugins && baseOpts.plugins.legend && baseOpts.plugins.legend.display === false);
-        const badgeTopPad = cleanPeriodBadge ? (hasVisibleLegend ? 50 : 66) : 0;
+        const badgeTopPad = cleanPeriodBadge ? (hasVisibleLegend ? 56 : 76) : (hasBarValueLabels ? 36 : 0);
+
+        const isGrid2 = (slotMode === 'grid2');
+        const isGrid4 = (slotMode === 'grid4');
+        const isCombinedSub = (slotMode === 'combined');
+        const legendFontSize = isCombinedSub ? 16.5 : (isGrid4 ? 19.5 : (isGrid2 ? 19 : 18));
+        const xSummarySize = isCombinedSub ? 16.5 : (isGrid2 ? 21 : (isGrid4 ? 20.5 : 20));
+        const xSeriesSize = isCombinedSub ? 15 : (isGrid4 ? 18.5 : (isGrid2 ? 18 : 16));
+        const yTickSize = isCombinedSub ? 15 : (isGrid4 ? 18.5 : (isGrid2 ? 18.5 : 16));
+
         const opts = {
           ...baseOpts,
           responsive: false,
@@ -7944,9 +8142,9 @@
           devicePixelRatio: 2,
           layout: {
             padding: {
-              top: isBridgeExport ? 90 : Math.max(isPie ? 24 : 12, Number(basePad.top) || 0, badgeTopPad),
+              top: isBridgeExport ? 92 : Math.max(isPie ? 24 : 14, Number(basePad.top) || 0, badgeTopPad),
               right: Math.max(isPie ? 24 : 22, Number(basePad.right) || 0),
-              bottom: Math.max(10, Number(basePad.bottom) || 0),
+              bottom: Math.max(12, Number(basePad.bottom) || 0),
               left: Math.max(isPie ? 24 : 12, Number(basePad.left) || 0)
             }
           },
@@ -7957,11 +8155,12 @@
               labels: {
                 ...((baseOpts.plugins && baseOpts.plugins.legend && baseOpts.plugins.legend.labels) || {}),
                 color: '#1E293B',
-                padding: 16,
+                boxWidth: 18,
+                padding: isGrid4 ? 12 : 16,
                 font: {
                   family: 'Sora',
-                  size: isPie ? 14 : 12.5,
-                  weight: '600'
+                  size: isPie ? 16 : legendFontSize,
+                  weight: '700'
                 }
               }
             }
@@ -7971,6 +8170,7 @@
         if (!isPie && opts.scales) {
           if (opts.scales.x) {
             const origXFont = (opts.scales.x.ticks && opts.scales.x.ticks.font) || {};
+            const manyLabels = clonedLabels.length >= 7;
             opts.scales.x = {
               ...opts.scales.x,
               grid: {
@@ -7979,34 +8179,39 @@
               },
               ticks: {
                 ...(opts.scales.x.ticks || {}),
-                color: isBridgeExport ? '#0F172A' : '#334155',
+                color: '#1E293B',
+                autoSkip: manyLabels ? true : ((opts.scales.x.ticks && opts.scales.x.ticks.autoSkip !== undefined) ? opts.scales.x.ticks.autoSkip : false),
+                maxTicksLimit: manyLabels ? (logicalW < 750 ? 7 : (isGrid4 ? 8 : 13)) : undefined,
+                maxRotation: manyLabels ? 38 : 0,
                 font: {
-                  family: 'Sora',
-                  size: isBridgeExport ? 17.5 : (isCompactSummaryBars && logicalW >= 750 ? 14.5 : Math.max(11.5, Number(origXFont.size) || 11.5)),
-                  weight: isBridgeExport ? '700' : (isCompactSummaryBars ? '600' : (origXFont.weight || '500'))
+                  family: (origXFont.family && /Mono/i.test(origXFont.family) && manyLabels) ? 'JetBrains Mono' : 'Sora',
+                  size: isBridgeExport ? 18.5 : (isCompactSummaryBars ? xSummarySize : Math.max(xSeriesSize, Number(origXFont.size) || 12)),
+                  weight: (isBridgeExport || isCompactSummaryBars) ? '700' : '600'
                 }
               }
             };
           }
-          if (opts.scales.y) {
-            const origYFont = (opts.scales.y.ticks && opts.scales.y.ticks.font) || {};
-            opts.scales.y = {
-              ...opts.scales.y,
+          ['y', 'y1'].forEach(yKey => {
+            if (!opts.scales[yKey]) return;
+            const origYFont = (opts.scales[yKey].ticks && opts.scales[yKey].ticks.font) || {};
+            opts.scales[yKey] = {
+              ...opts.scales[yKey],
               grid: {
-                ...(opts.scales.y.grid || {}),
-                color: 'rgba(15, 23, 42, 0.08)'
+                ...(opts.scales[yKey].grid || {}),
+                color: (opts.scales[yKey].grid && opts.scales[yKey].grid.display === false) ? 'transparent' : 'rgba(15, 23, 42, 0.08)'
               },
               ticks: {
-                ...(opts.scales.y.ticks || {}),
-                color: '#334155',
+                ...(opts.scales[yKey].ticks || {}),
+                color: '#1E293B',
+                maxTicksLimit: isGrid4 ? 5 : (isGrid2 ? 7 : 8),
                 font: {
                   family: 'JetBrains Mono',
-                  size: isBridgeExport ? 15.5 : Math.max(11.5, Number(origYFont.size) || 11.5),
-                  weight: isBridgeExport ? '600' : (origYFont.weight || '500')
+                  size: isBridgeExport ? 16.5 : Math.max(yTickSize, Number(origYFont.size) || 12),
+                  weight: '600'
                 }
               }
             };
-          }
+          });
         }
 
         const whiteBgPlugin = {
@@ -8030,10 +8235,10 @@
               const c = chartInstance.ctx;
               const cw = Number(chartInstance.width) || logicalW;
               const maxAllowedW = Math.max(120, cw - 24);
-              let fs = cw >= 700 ? 15 : 12.5;
-              const padX = cw >= 700 ? 13 : 9.5;
-              const padY = cw >= 700 ? 6.5 : 5;
-              const rad = cw >= 700 ? 7 : 6;
+              let fs = isCombinedSub ? (cw >= 600 ? 16 : 14.5) : (isGrid2 ? 19.5 : (isGrid4 ? 19 : 18));
+              const padX = cw >= 500 ? 14 : 10;
+              const padY = cw >= 500 ? 7 : 5.5;
+              const rad = cw >= 500 ? 8 : 6;
 
               c.save();
               c.font = `700 ${fs}px "JetBrains Mono", monospace`;
@@ -8150,6 +8355,35 @@
       return notes.join(' • ');
     }
 
+    function renderChartDeckVariants(liveChart, periodBadge = '', fallbackCanvasEl = null) {
+      if (!liveChart) {
+        const fb = fallbackCanvasEl ? fallbackScaleCanvas2x(fallbackCanvasEl) : null;
+        return { imageDataUrl: fb, imageDataUrl2: fb, imageDataUrl4: fb };
+      }
+      const chartType = (liveChart.config && liveChart.config.type) || 'bar';
+      const isPie = (chartType === 'doughnut' || chartType === 'pie');
+      const isBridge = Array.isArray(liveChart.config.plugins) &&
+        liveChart.config.plugins.some(p => p && p.id === 'bridgePctLabels');
+
+      const img1 = isPie
+        ? renderPieChartOffscreen2x(liveChart, 'single')
+        : renderLiveChartOffscreen2x(liveChart, 1040, isBridge ? 520 : 480, periodBadge, 'single');
+      const img2 = isPie
+        ? renderPieChartOffscreen2x(liveChart, 'grid2')
+        : renderLiveChartOffscreen2x(liveChart, isBridge ? 740 : 640, isBridge ? 600 : 530, periodBadge, 'grid2');
+      const img4 = isPie
+        ? renderPieChartOffscreen2x(liveChart, 'grid4')
+        : renderLiveChartOffscreen2x(liveChart, isBridge ? 880 : 840, isBridge ? 410 : 355, periodBadge, 'grid4');
+
+      const fallback = (!img1 && fallbackCanvasEl) ? fallbackScaleCanvas2x(fallbackCanvasEl) : null;
+      const base = img1 || fallback;
+      return {
+        imageDataUrl: base,
+        imageDataUrl2: img2 || base,
+        imageDataUrl4: img4 || img2 || base
+      };
+    }
+
     function captureChartById(btnEl, canvasId, customTitle = null) {
       const canvasEl = document.getElementById(canvasId);
       if (!canvasEl) return;
@@ -8186,16 +8420,7 @@
       }
 
       const isPie = liveChart && (liveChart.config.type === 'doughnut' || liveChart.config.type === 'pie');
-      const isBridge = liveChart && Array.isArray(liveChart.config.plugins) &&
-        liveChart.config.plugins.some(p => p && p.id === 'bridgePctLabels');
-      const logicalW = isPie ? 960 : 1080;
-      const logicalH = isBridge ? 520 : 480;
-
-      let imageDataUrl = renderLiveChartOffscreen2x(liveChart, logicalW, logicalH, periodBadge);
-      if (!imageDataUrl) {
-        imageDataUrl = fallbackScaleCanvas2x(canvasEl);
-      }
-
+      const variants = renderChartDeckVariants(liveChart, periodBadge, canvasEl);
       const chartNotes = extractVisibleChartNotes(canvasEl, canvasId);
 
       deckState.items.push({
@@ -8204,6 +8429,7 @@
         canvasId: canvasId,
         pieLayoutVer: isPie ? 2 : 0,
         periodBadgeVer: periodBadge ? 1 : 0,
+        typoScaleVer: 3,
         title: slideTitle,
         titleEdited: false,
         groupTitle: '',
@@ -8212,7 +8438,9 @@
         note: '',
         chartNotes: chartNotes,
         sourceFooter: resolveDeckSourceFooterById(canvasId),
-        imageDataUrl
+        imageDataUrl: variants.imageDataUrl,
+        imageDataUrl2: variants.imageDataUrl2,
+        imageDataUrl4: variants.imageDataUrl4
       });
 
       flashCaptureButton(btnEl);
@@ -8233,8 +8461,8 @@
       const chM = (typeof Chart !== 'undefined' && Chart.getChart && Chart.getChart(cMonthly)) || CHART_GLOBAL_MAP[mId]?.();
       const chA = (typeof Chart !== 'undefined' && Chart.getChart && Chart.getChart(cAccum)) || CHART_GLOBAL_MAP[aId]?.();
 
-      const urlM = renderLiveChartOffscreen2x(chM, 720, 480, resolveChartPeriodBadge(mId)) || fallbackScaleCanvas2x(cMonthly);
-      const urlA = renderLiveChartOffscreen2x(chA, 360, 480, resolveChartPeriodBadge(aId)) || fallbackScaleCanvas2x(cAccum);
+      const urlM = renderLiveChartOffscreen2x(chM, 720, 480, resolveChartPeriodBadge(mId), 'combined') || fallbackScaleCanvas2x(cMonthly);
+      const urlA = renderLiveChartOffscreen2x(chA, 360, 480, resolveChartPeriodBadge(aId), 'combined') || fallbackScaleCanvas2x(cAccum);
 
       const loadImg = (src) => new Promise((resolve) => {
         const im = new Image();
@@ -8297,8 +8525,8 @@
       const chM = (typeof Chart !== 'undefined' && Chart.getChart && Chart.getChart(cMonthly)) || window.chartMacroBenchmarks;
       const chA = (typeof Chart !== 'undefined' && Chart.getChart && Chart.getChart(cAccum)) || window.chartMacroAccum;
 
-      const urlM = renderLiveChartOffscreen2x(chM, 720, 480, resolveChartPeriodBadge('chart-macro-benchmarks')) || fallbackScaleCanvas2x(cMonthly);
-      const urlA = renderLiveChartOffscreen2x(chA, 360, 480, resolveChartPeriodBadge('chart-macro-accum')) || fallbackScaleCanvas2x(cAccum);
+      const urlM = renderLiveChartOffscreen2x(chM, 720, 480, resolveChartPeriodBadge('chart-macro-benchmarks'), 'combined') || fallbackScaleCanvas2x(cMonthly);
+      const urlA = renderLiveChartOffscreen2x(chA, 360, 480, resolveChartPeriodBadge('chart-macro-accum'), 'combined') || fallbackScaleCanvas2x(cAccum);
 
       const loadImg = (src) => new Promise((resolve) => {
         const im = new Image();
@@ -8532,20 +8760,31 @@
       return h;
     }
 
+    function resolveTableDensityClass(colCount, rowCount) {
+      if (colCount >= 10) return 'table-tier-wide dense-cols';
+      if (colCount >= 8) {
+        return rowCount <= 8 ? 'table-tier-medium-spacious' : 'table-tier-medium';
+      }
+      if (colCount <= 6 && rowCount <= 8) return 'table-tier-spacious';
+      if (colCount === 7 && rowCount <= 8) return 'table-tier-medium-spacious';
+      return 'table-tier-regular';
+    }
+
     function paginateTableRowsDom(item) {
       const headers = item.headers || [];
       const allRows = item.rows || [];
-      const denseCols = headers.length >= 9;
+      const colCount = headers.length;
+      const measureTierCls = resolveTableDensityClass(colCount, allRows.length);
       if (allRows.length === 0) return [[]];
 
       // Alto útil exacto del cuerpo interior en diapositiva 16:9 (297mm × 166.5mm = 629.3px):
-      // 166.5mm - 14.5mm (header) - 7mm (footer) - 10.5mm (padding 6mm+4.5mm) = 134.5mm (~508.3px) -> margen seguro 492px
-      const FULL_STAGE_HEIGHT = 492;
+      // 166.5mm - 14.5mm (header) - 7mm (footer) - 9mm (padding 5mm+4mm) = 136mm (~514px) -> margen seguro 496px
+      const FULL_STAGE_HEIGHT = 496;
       const noteReserve = measureNoteBoxHeight(item.note);
 
       const measureRoot = document.getElementById('deck-measure-root');
       if (!measureRoot) {
-        const fallbackPerPage = denseCols ? 15 : 13;
+        const fallbackPerPage = colCount >= 10 ? 15 : 12;
         const fallbackPages = [];
         for (let i = 0; i < allRows.length; i += fallbackPerPage) {
           fallbackPages.push(allRows.slice(i, i + fallbackPerPage));
@@ -8553,7 +8792,7 @@
         return fallbackPages;
       }
 
-      measureRoot.innerHTML = `<div class="deck-table-stage ${denseCols ? 'dense-cols' : ''}" style="height:auto;overflow:visible;">${renderTableHtmlMarkup(headers, allRows)}</div>`;
+      measureRoot.innerHTML = `<div class="deck-table-stage ${measureTierCls}" style="height:auto;overflow:visible;">${renderTableHtmlMarkup(headers, allRows)}</div>`;
       const tbl = measureRoot.querySelector('table');
       const theadEl = tbl ? tbl.querySelector('thead') : null;
       const trEls = tbl ? Array.from(tbl.querySelectorAll('tbody tr')) : [];
@@ -8773,13 +9012,16 @@
               ? 'La Segunda Seguros de Retiro S.A. · Tablero Actuarial y Financiero (Fuente: SSN / FACPCE / BNA)'
               : footers[0];
 
+            const useGrid2Img = (chunkItems.length === 2);
             slides.push({
               kind: 'chart-grid',
               title: resolvedSlideTitle,
               autoGroupTitle: autoGrpTitle,
               charts: chunkItems.map(cit => ({
                 title: (cit.title || '').trim() || 'Gráfico Ejecutivo',
-                imageDataUrl: cit.imageDataUrl,
+                imageDataUrl: useGrid2Img
+                  ? (cit.imageDataUrl2 || cit.imageDataUrl)
+                  : (cit.imageDataUrl4 || cit.imageDataUrl2 || cit.imageDataUrl),
                 chartNotes: (cit.chartNotes || '').trim()
               })),
               note: combinedNotes,
@@ -8809,23 +9051,28 @@
           continue;
         }
 
-        // Caso D: Tabla (paginación automática repitiendo thead sin cortar filas)
+        // Caso D: Tabla (paginación automática repitiendo thead sin cortar filas + densidad tipográfica proporcional)
         if (item.type === 'table') {
           const pageRowChunks = paginateTableRowsDom(item);
           const totalPages = pageRowChunks.length;
           const firstSlideNum = slides.length + 1;
           const cleanBaseTitle = (item.title || '').trim() || 'Tabla Ejecutiva';
-          const denseCols = (item.headers || []).length >= 9;
+          const colCount = (item.headers || []).length;
+          const denseCols = colCount >= 10;
 
           pageRowChunks.forEach((rowsChunk, pIdx) => {
             const isLast = (pIdx === totalPages - 1);
             const slideTitle = totalPages > 1 ? `${cleanBaseTitle} (${pIdx + 1}/${totalPages})` : cleanBaseTitle;
+            // Usar el mismo nivel de densidad en todas las páginas de una misma tabla paginada, o nivel espacioso si cabe en 1 slide corta
+            const effRowsForTier = totalPages === 1 ? rowsChunk.length : (item.rows || []).length;
+            const tableTierClass = resolveTableDensityClass(colCount, effRowsForTier);
             slides.push({
               kind: 'table',
               title: slideTitle,
               headers: item.headers || [],
               rows: rowsChunk,
               denseCols,
+              tableTierClass,
               note: isLast ? (item.note || '').trim() : '',
               sourceFooter: item.sourceFooter || DEFAULT_SOURCE_FOOTER
             });
@@ -8909,8 +9156,9 @@
           </div>
         `;
       } else if (slide.kind === 'table') {
+        const tierCls = slide.tableTierClass || resolveTableDensityClass((slide.headers || []).length, (slide.rows || []).length);
         bodyStageHtml = `
-          <div class="deck-table-stage ${slide.denseCols ? 'dense-cols' : ''}">
+          <div class="deck-table-stage ${tierCls}">
             ${renderTableHtmlMarkup(slide.headers, slide.rows)}
           </div>
         `;
@@ -8919,6 +9167,7 @@
       const execNoteHtml = slide.note ? `
         <div class="deck-slide-exec-note"><strong>Nota:</strong> ${escapeHtml(slide.note)}</div>
       ` : '';
+      const compactTitleCls = (slide.title || '').length > 74 ? ' title-compact' : '';
 
       return `
         <section class="deck-slide deck-slide-content">
@@ -8926,7 +9175,7 @@
             <div class="deck-slide-hdr-left">
               <div class="deck-slide-logo">${DECK_BRAND_LOGO_SVG}</div>
               <div class="deck-slide-title-wrap">
-                <h2 class="deck-slide-title">${escapeHtml(slide.title)}</h2>
+                <h2 class="deck-slide-title${compactTitleCls}">${escapeHtml(slide.title)}</h2>
               </div>
             </div>
           </header>
@@ -8965,10 +9214,10 @@
 
       if (item.type === 'table') {
         const previewRows = (item.rows || []).slice(0, 10);
-        const denseCols = (item.headers || []).length >= 9;
+        const tierCls = resolveTableDensityClass((item.headers || []).length, previewRows.length);
         return `
           <div class="deck-thumb-html-inner" style="justify-content:flex-start;">
-            <div class="deck-table-stage ${denseCols ? 'dense-cols' : ''}">
+            <div class="deck-table-stage ${tierCls}">
               ${renderTableHtmlMarkup(item.headers || [], previewRows)}
             </div>
           </div>
@@ -9771,48 +10020,54 @@
         'inflación (ipc) vs. tipo de cambio bna — variación acumulada': 'chart-macro-accum',
         'variación acumulada': 'chart-macro-accum'
       };
+      const legacyGeneralTitleMap = {
+        ...legacyTitleMap,
+        ...legacyPeriodTitleMap,
+        'ipc vs. tipo de cambio bna — variación acumulada': 'chart-macro-accum',
+        'ipc vs. variación tc bna (%) — evolución mensual': 'chart-macro-benchmarks',
+        'inflación mensual (ipc) vs. variación tc bna (%) — evolución mensual': 'chart-macro-benchmarks',
+        'evolución mensual: cartera ($) vs. tt, ipc y tamar': 'chart-rates-ars-monthly',
+        'evolución mensual: cartera (u$s) vs. treasury 10y y sofr': 'chart-rates-usd-monthly',
+        'evolución de asegurados totales (activos vs pasivos)': 'chart-asegurados-main',
+        'rentas pagadas por producto': 'chart-rentas',
+        'ct activo (etapa de ahorro)': 'chart-ct-act',
+        'ct pasivo (etapa de rentas)': 'chart-ct-pas'
+      };
       let upgraded = false;
       deckState.items.forEach(it => {
         if (!it || it.type !== 'chart') return;
+        const baseTitle = String(it.title || '').split(' — ')[0].trim().toLowerCase();
         const normTitle = String(it.title || '').trim().toLowerCase();
-
-        // 1) Migrar tortas legacy a pieLayoutVer = 2
-        const pieId = (it.canvasId && String(it.canvasId).startsWith('pie-'))
+        const resolvedId = (it.canvasId && CHART_GLOBAL_MAP[it.canvasId])
           ? it.canvasId
-          : legacyTitleMap[normTitle];
-        if (pieId && CHART_GLOBAL_MAP[pieId] && !(Number(it.pieLayoutVer) >= 2)) {
-          const livePie = CHART_GLOBAL_MAP[pieId]();
-          if (livePie) {
-            const freshPieUrl = renderPieChartOffscreen2x(livePie);
-            if (freshPieUrl) {
-              it.imageDataUrl = freshPieUrl;
-              it.canvasId = pieId;
-              it.pieLayoutVer = 2;
-              upgraded = true;
+          : (legacyGeneralTitleMap[normTitle] || legacyGeneralTitleMap[baseTitle]);
+
+        if (!resolvedId || !CHART_GLOBAL_MAP[resolvedId]) return;
+        const needsTypoUpgrade = !(Number(it.typoScaleVer) >= 3) || !it.imageDataUrl2 || !it.imageDataUrl4;
+        const isPieId = String(resolvedId).startsWith('pie-');
+        const pBadge = resolveChartPeriodBadge(resolvedId);
+        const needsPieUpgrade = isPieId && !(Number(it.pieLayoutVer) >= 2);
+        const needsBadgeUpgrade = !!pBadge && !(Number(it.periodBadgeVer) >= 1);
+
+        if (!needsTypoUpgrade && !needsPieUpgrade && !needsBadgeUpgrade) return;
+
+        const liveCh = CHART_GLOBAL_MAP[resolvedId]();
+        if (!liveCh) return;
+        const vars = renderChartDeckVariants(liveCh, pBadge, document.getElementById(resolvedId));
+        if (vars && vars.imageDataUrl) {
+          it.imageDataUrl = vars.imageDataUrl;
+          it.imageDataUrl2 = vars.imageDataUrl2;
+          it.imageDataUrl4 = vars.imageDataUrl4;
+          it.canvasId = resolvedId;
+          it.typoScaleVer = 3;
+          if (isPieId) it.pieLayoutVer = 2;
+          if (pBadge) {
+            it.periodBadgeVer = 1;
+            if (!it.titleEdited && it.title && !String(it.title).includes(pBadge)) {
+              it.title = `${it.title} — ${pBadge}`;
             }
           }
-          return;
-        }
-
-        // 2) Migrar gráficos comparativos de período sin etiqueta de plazo embebida
-        const periodChartId = (it.canvasId && resolveChartPeriodBadge(it.canvasId))
-          ? it.canvasId
-          : legacyPeriodTitleMap[normTitle];
-        if (periodChartId && CHART_GLOBAL_MAP[periodChartId] && !(Number(it.periodBadgeVer) >= 1)) {
-          const liveBar = CHART_GLOBAL_MAP[periodChartId]();
-          const pBadge = resolveChartPeriodBadge(periodChartId);
-          if (liveBar && pBadge) {
-            const freshBarUrl = renderLiveChartOffscreen2x(liveBar, 1080, 480, pBadge);
-            if (freshBarUrl) {
-              it.imageDataUrl = freshBarUrl;
-              it.canvasId = periodChartId;
-              it.periodBadgeVer = 1;
-              if (!it.titleEdited && it.title && !String(it.title).includes(pBadge)) {
-                it.title = `${it.title} — ${pBadge}`;
-              }
-              upgraded = true;
-            }
-          }
+          upgraded = true;
         }
       });
       if (upgraded) {
