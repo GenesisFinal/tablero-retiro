@@ -1600,7 +1600,7 @@
           </div>
 
           <div class="p-3 bg-slate-50/50 dark:bg-slate-900/30 rounded-xl space-y-2 flex flex-col justify-between border border-slate-200/60 dark:border-slate-800/60">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
               <span id="title-chart-ars-accum" class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                 <i class="fas fa-chart-bar text-[#9333EA]"></i>
                 <span>Comparativo del Período ($)</span>
@@ -1683,7 +1683,7 @@
           </div>
 
           <div class="p-3 bg-slate-50/50 dark:bg-slate-900/30 rounded-xl space-y-2 flex flex-col justify-between border border-slate-200/60 dark:border-slate-800/60">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
               <span id="title-chart-usd-accum" class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                 <i class="fas fa-chart-bar text-[#4183CA]"></i>
                 <span>Comparativo del Período (u$s)</span>
@@ -3573,6 +3573,18 @@
       };
     }
 
+    function fmtAxisPctTick(v, forcePlus = false) {
+      const num = Number(v);
+      if (!Number.isFinite(num)) return '';
+      const rounded = Math.round(num * 1000) / 1000;
+      const sign = (forcePlus && rounded > 0) ? '+' : (forcePlus && rounded === 0 ? '+' : '');
+      if (Math.abs(rounded - Math.round(rounded)) < 1e-6) {
+        return `${sign}${Math.round(rounded)}%`;
+      }
+      const dec = (Math.abs(rounded * 10 - Math.round(rounded * 10)) < 1e-5) ? 1 : 2;
+      return `${sign}${rounded.toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec })}%`;
+    }
+
     function makeRatesBarLabelsPlugin(decimals = 2) {
       return {
         id: 'ratesBarValueLabels',
@@ -3585,7 +3597,8 @@
 
           const isOffscreen = !chart.canvas || !chart.canvas.id;
           const isDark = isOffscreen ? false : document.documentElement.classList.contains('dark');
-          const fontSize = isOffscreen ? 15 : 11.5;
+          const chartLogicalW = Number(chart.width) || 0;
+          const fontSize = isOffscreen ? (chartLogicalW >= 750 ? 18 : 15) : 11.5;
 
           ctx.save();
           ctx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
@@ -3785,13 +3798,13 @@
       if (tagArsA) {
         tagArsA.textContent = st.isSingleMonth
           ? `${DATES[st.end]} • ${isAnual ? 'Anualizada' : 'Efectiva Mes'}`
-          : `${st.months}m • ${isAnual ? 'Anualizada' : 'Acumulada'}`;
+          : `${DATES[st.start]}→${DATES[st.end]} (${st.months}m) • ${isAnual ? 'Anualizada' : 'Acumulada'}`;
       }
       const tagUsdA = document.getElementById('tag-chart-usd-accum');
       if (tagUsdA) {
         tagUsdA.textContent = st.isSingleMonth
           ? `${DATES[st.end]} • ${isAnual ? 'Anualizada' : 'Efectiva Mes'}`
-          : `${st.months}m • ${isAnual ? 'Anualizada' : 'Acumulada'}`;
+          : `${DATES[st.start]}→${DATES[st.end]} (${st.months}m) • ${isAnual ? 'Anualizada' : 'Acumulada'}`;
       }
 
       // Series mensuales Pesos para el gráfico 2/3
@@ -3914,7 +3927,7 @@
             },
             scales: {
               x: { grid: { display: false }, ticks: { color: tickColor, font: { family: 'Sora', size: 10, weight: '600' } } },
-              y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'JetBrains Mono', size: 10 }, callback: v => `${Number(v).toFixed(0)}%` } }
+              y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'JetBrains Mono', size: 10 }, callback: v => fmtAxisPctTick(v) } }
             }
           },
           plugins: [makeRatesBarLabelsPlugin(2)]
@@ -4030,7 +4043,7 @@
             },
             scales: {
               x: { grid: { display: false }, ticks: { color: tickColor, font: { family: 'Sora', size: 10, weight: '600' } } },
-              y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'JetBrains Mono', size: 10 }, callback: v => `${Number(v).toFixed(1)}%` } }
+              y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'JetBrains Mono', size: 10 }, callback: v => fmtAxisPctTick(v) } }
             }
           },
           plugins: [makeRatesBarLabelsPlugin(usdDecimals)]
@@ -4523,7 +4536,7 @@
             },
             scales: {
               x: { grid: { display: false }, ticks: { color: isDark ? '#94A3B8' : '#475569', font: { family: 'Sora', size: 10 } } },
-              y: { grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' }, ticks: { color: isDark ? '#94A3B8' : '#475569', callback: v => `${v >= 0 ? '+' : ''}${v.toFixed(0)}%` } }
+              y: { grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' }, ticks: { color: isDark ? '#94A3B8' : '#475569', callback: v => fmtAxisPctTick(v, true) } }
             }
           }
         });
@@ -7856,13 +7869,30 @@
       }
     }
 
-    function renderLiveChartOffscreen2x(liveChart, logicalW = 1080, logicalH = 480) {
+    function resolveChartPeriodBadge(canvasId) {
+      const badgeIdMap = {
+        'chart-rates-ars-accum': 'tag-chart-ars-accum',
+        'chart-rates-usd-accum': 'tag-chart-usd-accum',
+        'chart-macro-accum': 'badge-macro-accum-tag',
+        'chart-rates-ars-monthly': 'tag-chart-ars-monthly',
+        'chart-rates-usd-monthly': 'tag-chart-usd-monthly',
+        'chart-macro-benchmarks': 'macro-monthly-period-tag'
+      };
+      const badgeId = badgeIdMap[canvasId];
+      if (!badgeId) return '';
+      const el = document.getElementById(badgeId);
+      return el ? (el.textContent || '').trim() : '';
+    }
+
+    function renderLiveChartOffscreen2x(liveChart, logicalW = 1080, logicalH = 480, periodBadgeText = '') {
       if (!liveChart || typeof Chart === 'undefined') return null;
 
       const chartTypeCheck = (liveChart.config && liveChart.config.type) || 'bar';
       if (chartTypeCheck === 'doughnut' || chartTypeCheck === 'pie') {
         return renderPieChartOffscreen2x(liveChart);
       }
+
+      const cleanPeriodBadge = (periodBadgeText && String(periodBadgeText).trim()) ? String(periodBadgeText).trim() : '';
 
       const holder = document.createElement('div');
       holder.style.cssText = `position:fixed;left:-20000px;top:0;width:${logicalW}px;height:${logicalH}px;pointer-events:none;z-index:-1;background:#FFFFFF;`;
@@ -7900,8 +7930,12 @@
 
         const isBridgeExport = Array.isArray(liveChart.config.plugins) &&
           liveChart.config.plugins.some(p => p && p.id === 'bridgePctLabels');
+        const isCompactSummaryBars = !isPie && !isBridgeExport && clonedLabels.length >= 2 && clonedLabels.length <= 5 &&
+          (!liveChart.config.options || !liveChart.config.options.plugins || !liveChart.config.options.plugins.legend || liveChart.config.options.plugins.legend.display === false);
         const baseOpts = cloneChartOptionsPreservingCallbacks(liveChart.config.options || {});
         const basePad = (baseOpts.layout && baseOpts.layout.padding) || {};
+        const hasVisibleLegend = !(baseOpts.plugins && baseOpts.plugins.legend && baseOpts.plugins.legend.display === false);
+        const badgeTopPad = cleanPeriodBadge ? (hasVisibleLegend ? 50 : 66) : 0;
         const opts = {
           ...baseOpts,
           responsive: false,
@@ -7910,7 +7944,7 @@
           devicePixelRatio: 2,
           layout: {
             padding: {
-              top: isBridgeExport ? 90 : Math.max(isPie ? 24 : 12, Number(basePad.top) || 0),
+              top: isBridgeExport ? 90 : Math.max(isPie ? 24 : 12, Number(basePad.top) || 0, badgeTopPad),
               right: Math.max(isPie ? 24 : 22, Number(basePad.right) || 0),
               bottom: Math.max(10, Number(basePad.bottom) || 0),
               left: Math.max(isPie ? 24 : 12, Number(basePad.left) || 0)
@@ -7948,8 +7982,8 @@
                 color: isBridgeExport ? '#0F172A' : '#334155',
                 font: {
                   family: 'Sora',
-                  size: isBridgeExport ? 17.5 : Math.max(11.5, Number(origXFont.size) || 11.5),
-                  weight: isBridgeExport ? '700' : (origXFont.weight || '500')
+                  size: isBridgeExport ? 17.5 : (isCompactSummaryBars && logicalW >= 750 ? 14.5 : Math.max(11.5, Number(origXFont.size) || 11.5)),
+                  weight: isBridgeExport ? '700' : (isCompactSummaryBars ? '600' : (origXFont.weight || '500'))
                 }
               }
             };
@@ -7987,7 +8021,75 @@
           }
         };
 
-        const customChartPlugins = Array.isArray(liveChart.config.plugins) ? liveChart.config.plugins : [];
+        const customChartPlugins = Array.isArray(liveChart.config.plugins) ? [...liveChart.config.plugins] : [];
+
+        if (cleanPeriodBadge) {
+          customChartPlugins.push({
+            id: 'deckPeriodBadgeOverlay',
+            afterDraw(chartInstance) {
+              const c = chartInstance.ctx;
+              const cw = Number(chartInstance.width) || logicalW;
+              const maxAllowedW = Math.max(120, cw - 24);
+              let fs = cw >= 700 ? 15 : 12.5;
+              const padX = cw >= 700 ? 13 : 9.5;
+              const padY = cw >= 700 ? 6.5 : 5;
+              const rad = cw >= 700 ? 7 : 6;
+
+              c.save();
+              c.font = `700 ${fs}px "JetBrains Mono", monospace`;
+              let tw = c.measureText(cleanPeriodBadge)?.width || (cleanPeriodBadge.length * fs * 0.6);
+              if (tw + padX * 2 > maxAllowedW) {
+                const ratio = (maxAllowedW - padX * 2) / Math.max(1, tw);
+                fs = Math.max(9.5, +(fs * ratio).toFixed(1));
+                c.font = `700 ${fs}px "JetBrains Mono", monospace`;
+                tw = c.measureText(cleanPeriodBadge)?.width || (cleanPeriodBadge.length * fs * 0.6);
+              }
+
+              const capM = (typeof c.measureText === 'function' ? c.measureText('2026-11 • HT') : null) || {};
+              const hasCap = typeof capM.actualBoundingBoxAscent === 'number' && capM.actualBoundingBoxAscent > 0;
+              const asc = hasCap ? capM.actualBoundingBoxAscent : (fs * 0.73);
+              const desc = (hasCap && typeof capM.actualBoundingBoxDescent === 'number') ? capM.actualBoundingBoxDescent : 0;
+
+              const boxW = Math.ceil(tw + padX * 2);
+              const boxH = Math.ceil((asc + desc) + padY * 2);
+              const rightMargin = cw >= 700 ? 20 : 12;
+              const bx = Math.max(10, cw - rightMargin - boxW);
+              const by = 10;
+              const rr = Math.min(rad, boxW / 2, boxH / 2);
+
+              c.beginPath();
+              c.moveTo(bx + rr, by);
+              c.lineTo(bx + boxW - rr, by);
+              c.quadraticCurveTo(bx + boxW, by, bx + boxW, by + rr);
+              c.lineTo(bx + boxW, by + boxH - rr);
+              c.quadraticCurveTo(bx + boxW, by + boxH, bx + boxW - rr, by + boxH);
+              c.lineTo(bx + rr, by + boxH);
+              c.quadraticCurveTo(bx, by + boxH, bx, by + boxH - rr);
+              c.lineTo(bx, by + rr);
+              c.quadraticCurveTo(bx, by, bx + rr, by);
+              c.closePath();
+
+              c.fillStyle = '#E2E8F0';
+              c.fill();
+              c.strokeStyle = '#CBD5E1';
+              c.lineWidth = 1.25;
+              c.stroke();
+
+              c.fillStyle = '#1E293B';
+              c.textAlign = 'center';
+              const centerX = bx + boxW / 2;
+              const centerY = by + boxH / 2;
+              if (hasCap) {
+                c.textBaseline = 'alphabetic';
+                c.fillText(cleanPeriodBadge, centerX, centerY + (asc - desc) / 2.0);
+              } else {
+                c.textBaseline = 'middle';
+                c.fillText(cleanPeriodBadge, centerX, centerY);
+              }
+              c.restore();
+            }
+          });
+        }
 
         tempChart = new Chart(offCanvas.getContext('2d'), {
           type: chartType,
@@ -8078,13 +8180,18 @@
       }
       slideTitle = slideTitle || 'Gráfico Ejecutivo';
 
+      const periodBadge = resolveChartPeriodBadge(canvasId);
+      if (periodBadge && !slideTitle.includes(periodBadge)) {
+        slideTitle = `${slideTitle} — ${periodBadge}`;
+      }
+
       const isPie = liveChart && (liveChart.config.type === 'doughnut' || liveChart.config.type === 'pie');
       const isBridge = liveChart && Array.isArray(liveChart.config.plugins) &&
         liveChart.config.plugins.some(p => p && p.id === 'bridgePctLabels');
       const logicalW = isPie ? 960 : 1080;
       const logicalH = isBridge ? 520 : 480;
 
-      let imageDataUrl = renderLiveChartOffscreen2x(liveChart, logicalW, logicalH);
+      let imageDataUrl = renderLiveChartOffscreen2x(liveChart, logicalW, logicalH, periodBadge);
       if (!imageDataUrl) {
         imageDataUrl = fallbackScaleCanvas2x(canvasEl);
       }
@@ -8096,6 +8203,7 @@
         type: 'chart',
         canvasId: canvasId,
         pieLayoutVer: isPie ? 2 : 0,
+        periodBadgeVer: periodBadge ? 1 : 0,
         title: slideTitle,
         titleEdited: false,
         groupTitle: '',
@@ -8125,8 +8233,8 @@
       const chM = (typeof Chart !== 'undefined' && Chart.getChart && Chart.getChart(cMonthly)) || CHART_GLOBAL_MAP[mId]?.();
       const chA = (typeof Chart !== 'undefined' && Chart.getChart && Chart.getChart(cAccum)) || CHART_GLOBAL_MAP[aId]?.();
 
-      const urlM = renderLiveChartOffscreen2x(chM, 720, 480) || fallbackScaleCanvas2x(cMonthly);
-      const urlA = renderLiveChartOffscreen2x(chA, 360, 480) || fallbackScaleCanvas2x(cAccum);
+      const urlM = renderLiveChartOffscreen2x(chM, 720, 480, resolveChartPeriodBadge(mId)) || fallbackScaleCanvas2x(cMonthly);
+      const urlA = renderLiveChartOffscreen2x(chA, 360, 480, resolveChartPeriodBadge(aId)) || fallbackScaleCanvas2x(cAccum);
 
       const loadImg = (src) => new Promise((resolve) => {
         const im = new Image();
@@ -8189,8 +8297,8 @@
       const chM = (typeof Chart !== 'undefined' && Chart.getChart && Chart.getChart(cMonthly)) || window.chartMacroBenchmarks;
       const chA = (typeof Chart !== 'undefined' && Chart.getChart && Chart.getChart(cAccum)) || window.chartMacroAccum;
 
-      const urlM = renderLiveChartOffscreen2x(chM, 720, 480) || fallbackScaleCanvas2x(cMonthly);
-      const urlA = renderLiveChartOffscreen2x(chA, 360, 480) || fallbackScaleCanvas2x(cAccum);
+      const urlM = renderLiveChartOffscreen2x(chM, 720, 480, resolveChartPeriodBadge('chart-macro-benchmarks')) || fallbackScaleCanvas2x(cMonthly);
+      const urlA = renderLiveChartOffscreen2x(chA, 360, 480, resolveChartPeriodBadge('chart-macro-accum')) || fallbackScaleCanvas2x(cAccum);
 
       const loadImg = (src) => new Promise((resolve) => {
         const im = new Image();
@@ -9655,23 +9763,56 @@
         'composición de asegurados por segmento': 'pie-aseg-seg',
         'asegurados por segmento': 'pie-aseg-seg'
       };
+      const legacyPeriodTitleMap = {
+        'comparativo del período ($)': 'chart-rates-ars-accum',
+        'comparativo tasas en pesos': 'chart-rates-ars-accum',
+        'comparativo del período (u$s)': 'chart-rates-usd-accum',
+        'comparativo tasas en usd': 'chart-rates-usd-accum',
+        'inflación (ipc) vs. tipo de cambio bna — variación acumulada': 'chart-macro-accum',
+        'variación acumulada': 'chart-macro-accum'
+      };
       let upgraded = false;
       deckState.items.forEach(it => {
         if (!it || it.type !== 'chart') return;
-        if (Number(it.pieLayoutVer) >= 2) return;
         const normTitle = String(it.title || '').trim().toLowerCase();
+
+        // 1) Migrar tortas legacy a pieLayoutVer = 2
         const pieId = (it.canvasId && String(it.canvasId).startsWith('pie-'))
           ? it.canvasId
           : legacyTitleMap[normTitle];
-        if (!pieId || !CHART_GLOBAL_MAP[pieId]) return;
-        const liveChart = CHART_GLOBAL_MAP[pieId]();
-        if (!liveChart) return;
-        const freshUrl = renderPieChartOffscreen2x(liveChart);
-        if (freshUrl) {
-          it.imageDataUrl = freshUrl;
-          it.canvasId = pieId;
-          it.pieLayoutVer = 2;
-          upgraded = true;
+        if (pieId && CHART_GLOBAL_MAP[pieId] && !(Number(it.pieLayoutVer) >= 2)) {
+          const livePie = CHART_GLOBAL_MAP[pieId]();
+          if (livePie) {
+            const freshPieUrl = renderPieChartOffscreen2x(livePie);
+            if (freshPieUrl) {
+              it.imageDataUrl = freshPieUrl;
+              it.canvasId = pieId;
+              it.pieLayoutVer = 2;
+              upgraded = true;
+            }
+          }
+          return;
+        }
+
+        // 2) Migrar gráficos comparativos de período sin etiqueta de plazo embebida
+        const periodChartId = (it.canvasId && resolveChartPeriodBadge(it.canvasId))
+          ? it.canvasId
+          : legacyPeriodTitleMap[normTitle];
+        if (periodChartId && CHART_GLOBAL_MAP[periodChartId] && !(Number(it.periodBadgeVer) >= 1)) {
+          const liveBar = CHART_GLOBAL_MAP[periodChartId]();
+          const pBadge = resolveChartPeriodBadge(periodChartId);
+          if (liveBar && pBadge) {
+            const freshBarUrl = renderLiveChartOffscreen2x(liveBar, 1080, 480, pBadge);
+            if (freshBarUrl) {
+              it.imageDataUrl = freshBarUrl;
+              it.canvasId = periodChartId;
+              it.periodBadgeVer = 1;
+              if (!it.titleEdited && it.title && !String(it.title).includes(pBadge)) {
+                it.title = `${it.title} — ${pBadge}`;
+              }
+              upgraded = true;
+            }
+          }
         }
       });
       if (upgraded) {
